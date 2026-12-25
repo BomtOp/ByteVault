@@ -41,13 +41,16 @@ export function Roll({ slug, title, total, first }: Props) {
     if (i > have - 6) more();
   };
 
+  /** Five previews fill a block: one large, four small. */
+  const five = total === 5;
+
   return (
     <>
-      <ul className="roll">
+      <ul className={five ? "roll roll-five" : "roll"}>
         {photos.map((p, i) => (
           <li key={p.id}>
             <button type="button" onClick={() => move(i)} aria-label={`Open photo ${i + 1} of ${total}${p.alt ? `: ${p.alt}` : ""}`}>
-              <Thumb id={p.id} />
+              <Thumb id={p.id} large={five && i === 0} />
             </button>
           </li>
         ))}
@@ -62,11 +65,11 @@ export function Roll({ slug, title, total, first }: Props) {
   );
 }
 
-function Thumb({ id }: { id: string }) {
+function Thumb({ id, large }: { id: string; large: boolean }) {
   const [lost, setLost] = useState(false);
   if (lost) return <span className="roll-lost">This photo didn&rsquo;t load</span>;
   return (
     // eslint-disable-next-line @next/next/no-img-element
-    <img src={`/photos/${id}?w=640`} width={640} height={480} alt="" loading="lazy" decoding="async" draggable={false} onError={() => setLost(true)} ref={(img) => { if (img?.complete && !img.naturalWidth && img.currentSrc) setLost(true); }} />
+    <img src={`/photos/${id}?w=${large ? 1600 : 640}`} width={640} height={480} alt="" loading="lazy" decoding="async" draggable={false} onError={() => setLost(true)} ref={(img) => { if (img?.complete && !img.naturalWidth && img.currentSrc) setLost(true); }} />
   );
 }

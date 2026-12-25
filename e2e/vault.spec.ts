@@ -58,6 +58,7 @@ test("an album opens with its previews only, and they can be paged through", asy
   await expect(page.getByRole("heading", { level: 1, name: "AWS Event" })).toBeVisible();
   await expect(page.locator(".roll button")).toHaveCount(3);
   await expect(page.getByRole("heading", { name: "9 more in the dark." })).toBeVisible();
+  await expect(page.locator(".blanks")).toHaveCount(0);
   await page.getByRole("button", { name: "Open photo 1 of 3" }).click();
   const viewer = page.getByRole("dialog");
   await expect(viewer).toHaveAccessibleName("AWS Event, photo 1 of 3");
