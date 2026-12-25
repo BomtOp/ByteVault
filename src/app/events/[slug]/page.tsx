@@ -12,7 +12,7 @@ import { Edge } from "@/components/site/edge";
 import { PageFoot } from "@/components/site/page-foot";
 import { PageNav } from "@/components/site/page-nav";
 import { categories, dateLabel, yearLabel } from "@/features/gallery/album";
-import { getAlbums, getPhotos } from "@/features/gallery/repository";
+import { getAlbums, getFolderLink, getPhotos } from "@/features/gallery/repository";
 import { currentViewer, sessionToken, unlockMode } from "@/server/session";
 
 async function find(slug: string) {
@@ -33,7 +33,8 @@ export default async function EventPage({ params }: PageProps<"/events/[slug]">)
   const { album, next } = await find((await params).slug);
   if (!album) notFound();
   const viewer = await currentViewer();
-  const [{ total, photos }, mode] = await Promise.all([getPhotos(album.slug, viewer ? await sessionToken() : undefined), unlockMode()]);
+  const token = viewer ? await sessionToken() : undefined;
+  const [{ total, photos }, mode, folder] = await Promise.all([getPhotos(album.slug, token), unlockMode(), getFolderLink(album.slug, token)]);
   const locked = viewer || !album.photoCount ? 0 : album.photoCount - total;
   const facts = [dateLabel(album), album.category && categories[album.category], album.date || album.dateNote ? yearLabel(album.year) : null].filter((f) => f && f !== "Undated");
 
@@ -63,6 +64,7 @@ export default async function EventPage({ params }: PageProps<"/events/[slug]">)
               <Edge paper="var(--paper-film)" />
               <div className="wrap">
                 <Title id="roll-title" mark={viewer ? "yours." : "peek."}>{viewer ? "The whole roll is yours." : "Take a peek."}</Title>
+                {folder && <a href={folder} target="_blank" rel="noopener noreferrer" className="button event-drive">Open in Google Drive</a>}
                 {total ? <Roll slug={album.slug} title={album.title} total={total} first={photos} /> : <p className="lead">This album&rsquo;s photos haven&rsquo;t been added to the site yet.</p>}
               </div>
             </section>

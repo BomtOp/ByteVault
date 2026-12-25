@@ -21,7 +21,7 @@ Every picture of an event is one of the club's photographs. An album without a c
 
 With neither route set up, the site says that unlocking isn't open. Nothing is ever approved by default.
 
-**Folders that are open to anyone with the link can still be opened by anyone who has it.** The site never shows a Drive link, but the lock only means something once the folders are closed. That needs the service account below: with it set, an album whose folder is still open can't be published.
+**Folders that are open to anyone with the link can still be opened by anyone who has it.** The site shows an album's Drive link only to people who have unlocked, but they can pass it on, so the lock only means something once the folders are closed. That needs the service account below: with it set, an album whose folder is still open can't be published.
 
 ## Run it
 

@@ -66,6 +66,7 @@ export async function addSamples(pg) {
     const { rows } = await pg.query("insert into archive.albums (slug, title, category, academic_year, frame, position, published) values ($1,$2,$3,$4,$5,$6,true) returning id", [slug, title, category, year, frame, i]);
     for (let n = 0; n < (i ? 12 : 130); n++) await pg.query("insert into archive.photos (album_id, drive_id, position, preview) values ($1,$2,$3,$4)", [rows[0].id, fake(n), n, n < 3]);
   }
+  await pg.exec("update archive.albums set drive_folder_id = 'sample-folder-that-does-not-exist' where slug = 'aws-event'");
   await pg.exec(`insert into archive.albums (slug, title, frame, position) values ('farewell', 'Farewell', '03', 9);
     insert into archive.photos (album_id, drive_id, position) select id, 'sample-hidden-file-that-is-not-real-' || n, n from archive.albums, generate_series(1, 70) n where slug = 'farewell'`);
 }

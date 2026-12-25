@@ -59,6 +59,7 @@ test("an album opens with its previews only, and they can be paged through", asy
   await expect(page.locator(".roll button")).toHaveCount(3);
   await expect(page.getByRole("heading", { name: "9 more in the dark." })).toBeVisible();
   await expect(page.locator(".blanks")).toHaveCount(0);
+  expect(await page.content()).not.toContain("drive.google.com");
   await page.getByRole("button", { name: "Open photo 1 of 3" }).click();
   const viewer = page.getByRole("dialog");
   await expect(viewer).toHaveAccessibleName("AWS Event, photo 1 of 3");
@@ -99,6 +100,7 @@ test("a follower is let in by hand, sees everything, and can lock the device aga
   await expect(page.getByRole("heading", { name: "You\u2019re in!" })).toBeVisible({ timeout: 15_000 });
   await page.getByRole("link", { name: "Open AWS Event" }).click();
   await expect(page.locator(".roll button")).toHaveCount(12);
+  await expect(page.getByRole("link", { name: "Open in Google Drive" })).toHaveAttribute("href", /\/drive\/folders\/sample-folder-that-does-not-exist$/);
   await expect(page.getByText("in the dark.")).toHaveCount(0);
 
   const photo = await page.locator(".roll img").last().getAttribute("src");

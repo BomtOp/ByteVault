@@ -238,6 +238,18 @@ describe("locked photos", () => {
     expect(JSON.stringify(await call("list_albums"))).not.toContain("Draft");
   });
 
+  it("give the Drive folder to a live session only", async () => {
+    const folder = "drive-folder-number-1-0000";
+    await pg.query("update archive.albums set drive_folder_id = $1", [folder]);
+    const link = (slug: string, token = "") => call("album_folder", { p_slug: slug, p_token_hash: hashToken(token) });
+    const token = await unlock();
+    expect(await link("open-day", token)).toBe(folder);
+    expect(await link("open-day")).toBeNull();
+    expect(await link("draft", token)).toBeNull();
+    await call("end_session", { p_token_hash: hashToken(token) });
+    expect(await link("open-day", token)).toBeNull();
+  });
+
   it("never list a Drive id", async () => {
     const token = await unlock();
     const all = JSON.stringify([await call("list_albums"), await call("album_photos", { p_slug: "open-day", p_token_hash: hashToken(token), p_from: 0 })]);

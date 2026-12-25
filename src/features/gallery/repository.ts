@@ -21,3 +21,10 @@ export async function getPhotos(slug: string, token: string | undefined, from = 
   if (!databaseReady()) return { total: 0, photos: [] };
   return db<PhotoPage>("album_photos", { p_slug: slug, p_token_hash: token ? hashToken(token) : null, p_from: from });
 }
+
+/** The album's own Drive folder, only for a live session. The page still opens without it. */
+export async function getFolderLink(slug: string, token: string | undefined): Promise<string | null> {
+  if (!token || !databaseReady()) return null;
+  const folder = await db<string | null>("album_folder", { p_slug: slug, p_token_hash: hashToken(token) }).catch(() => null);
+  return folder && `https://drive.google.com/drive/folders/${folder}`;
+}
