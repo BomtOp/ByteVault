@@ -9,12 +9,12 @@ import { Doodle } from "@/components/doodles/doodle";
 import { Scatter, type Mark } from "@/components/doodles/scatter";
 import { Title } from "@/components/motion/title";
 import { Cover } from "@/components/site/cover";
+import { InstagramLink, usePhone } from "@/components/site/instagram-link";
 import { site } from "@/content/site";
 import type { Mode, State } from "@/features/unlock/unlock";
 import { thrown } from "@/lib/motion";
 
 const marks: Mark[] = [["heart", 90, 14, 5, "red", 10], ["plane", 4, 78, 5, "purple", -4], ["spark", 52, 8, 3.6, "purple"], ["crown", 94, 74, 4.6, "red", 12]];
-const chat = `https://ig.me/m/${site.instagram.handle}`;
 
 type Props = {
   mode: Mode;
@@ -27,6 +27,7 @@ type Props = {
 
 export function Unlock({ mode, pending, viewer, prints, back }: Props) {
   const router = useRouter();
+  const phone = usePhone();
   const [busy, run] = useTransition();
   const [code, setCode] = useState<{ code: string; until: number } | null>(null);
   const [state, setState] = useState<State | null>(pending);
@@ -130,8 +131,9 @@ export function Unlock({ mode, pending, viewer, prints, back }: Props) {
               <Left until={code.until} onEnd={() => setState((s) => (s === "waiting" ? "expired" : s))} />
               <div className="ticket-actions">
                 <button type="button" className="button line" onClick={copy}>{copied ? "Copied" : "Copy code"}</button>
-                <a href={chat} target="_blank" rel="noreferrer" className="button">Open Instagram chat</a>
+                <InstagramLink to="chat" className="button">{phone === "iphone" ? "Open Instagram" : "Open Instagram chat"}</InstagramLink>
               </div>
+              {phone === "iphone" && <p className="ticket-hint">Tap Message on the club&rsquo;s page and paste the code. No app? <InstagramLink to="chat" web>Use the website</InstagramLink></p>}
             </motion.div>
           ) : (
             <motion.div key="crew" className="gate-crew" aria-hidden="true" initial={{ y: 60, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 60, opacity: 0 }} transition={thrown}>
@@ -165,7 +167,7 @@ function Progress({ mode, state, again, busy, shown }: { mode: Mode; state: Stat
       <div>
         <h2>{title}</h2>
         <p>{state === "waiting" && mode === "admin" ? "Send the code to the club. Someone checks it by hand, so you can close this page and come back within a day." : body}</p>
-        {state === "not_following" && <a href={site.instagram.url} target="_blank" rel="noreferrer" className="button">Follow @{site.instagram.handle}</a>}
+        {state === "not_following" && <InstagramLink to="profile" className="button">Follow @{site.instagram.handle}</InstagramLink>}
         {(over || lostCode) && <button type="button" className="button" onClick={again} disabled={busy}>Get a fresh code</button>}
       </div>
     </div>

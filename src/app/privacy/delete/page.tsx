@@ -3,6 +3,7 @@ import Link from "next/link";
 import { ForgetMe } from "@/components/privacy/forget-me";
 import { PageFoot } from "@/components/site/page-foot";
 import { PageNav } from "@/components/site/page-nav";
+import { InstagramLink } from "@/components/site/instagram-link";
 import { site } from "@/content/site";
 import { currentViewer } from "@/server/session";
 
@@ -25,7 +26,7 @@ export default async function DeletePage() {
           <ForgetMe username={viewer?.username ?? null} />
 
           <h2>Or ask us</h2>
-          <p>Send &ldquo;delete my data&rdquo; to <a href={`https://ig.me/m/${site.instagram.handle}`} target="_blank" rel="noreferrer">@{site.instagram.handle} on Instagram</a>, from the account you unlocked with. An admin deletes it by hand.</p>
+          <p>Send &ldquo;delete my data&rdquo; to <InstagramLink to="chat">@{site.instagram.handle} on Instagram</InstagramLink>, from the account you unlocked with. An admin deletes it by hand.</p>
           <p>Your messages to the club are in Instagram, not here. You can remove those in the Instagram app.</p>
           <p><Link href="/privacy">What we keep, and for how long</Link></p>
         </article>

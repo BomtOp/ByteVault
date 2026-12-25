@@ -2596,6 +2596,17 @@
     gap: 10px;
     margin-top: 24px;
   }
+  .ticket-hint {
+    margin-top: 18px;
+    font-size: 0.95rem;
+    text-wrap: balance;
+  }
+  .ticket-hint a {
+    display: inline-block;
+    padding-block: 6px;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
   .gate-prints {
     display: grid;
     grid-template-columns: repeat(2, 1fr);

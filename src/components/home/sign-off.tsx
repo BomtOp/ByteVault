@@ -6,6 +6,7 @@ import { useEffect, useRef, useState, type PointerEvent } from "react";
 import { Doodle } from "@/components/doodles/doodle";
 import { Title } from "@/components/motion/title";
 import { Edge } from "@/components/site/edge";
+import { InstagramLink } from "@/components/site/instagram-link";
 import { site } from "@/content/site";
 
 /** The club's own artwork, unaltered. It is small, so it is never shown above its real size. */
@@ -151,9 +152,9 @@ export function SignOff() {
           <br />
           <Link href="/privacy">Privacy</Link>
         </p>
-        <a href={site.instagram.url} target="_blank" rel="noreferrer" className="button">
+        <InstagramLink to="profile" className="button">
           @{site.instagram.handle}
-        </a>
+        </InstagramLink>
       </div>
     </footer>
   );
