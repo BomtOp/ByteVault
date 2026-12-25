@@ -53,8 +53,14 @@ async function ask<T>(account: Account, path: string, query: Record<string, stri
 /** A closed file or a missing one answers with a sign-in page, not an error. */
 const picture = (answer: Response) => (answer.ok && /^image\/(jpeg|png|webp)$/.test(answer.headers.get("content-type") ?? "") ? answer : null);
 
-const openPicture = async (id: string, width: Width, get: Get) =>
-  picture(await get(`https://drive.google.com/thumbnail?id=${encodeURIComponent(id)}&sz=w${width}`, patience()));
+/** Drive drops the odd request when a page asks for many at once, so a busy answer or a lost one gets a second try. */
+async function openPicture(id: string, width: Width, get: Get) {
+  const ask = () => get(`https://drive.google.com/thumbnail?id=${encodeURIComponent(id)}&sz=w${width}`, patience());
+  const first = await ask().catch(() => null);
+  if (first && first.status < 500 && first.status !== 429) return picture(first);
+  await new Promise((done) => setTimeout(done, 400));
+  return picture(await ask());
+}
 
 /** Drive's picture addresses last some hours, so one is kept for half an hour instead of being asked for with every photo. */
 const addresses = new Map<string, { at: string; until: number }>();
