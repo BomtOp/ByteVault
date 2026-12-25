@@ -1558,14 +1558,11 @@
   }
   .signoff-foot {
     display: grid;
-    grid-template-columns: 1fr 1fr auto;
+    grid-template-columns: 1fr auto;
     align-items: end;
     gap: 24px 48px;
     margin-top: 40px;
     padding-right: max(var(--gutter), 150px);
-  }
-  .signoff-foot p + p {
-    max-width: 30em;
   }
 
   /* ---- Snap in the corner ---- */

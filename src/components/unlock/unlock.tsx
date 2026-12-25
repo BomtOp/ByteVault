@@ -9,7 +9,6 @@ import { Doodle } from "@/components/doodles/doodle";
 import { Scatter, type Mark } from "@/components/doodles/scatter";
 import { Title } from "@/components/motion/title";
 import { Cover } from "@/components/site/cover";
-import type { Sample } from "@/content/home";
 import { site } from "@/content/site";
 import type { Mode, State } from "@/features/unlock/unlock";
 import { thrown } from "@/lib/motion";
@@ -22,7 +21,7 @@ type Props = {
   /** How an unlock started earlier on this device is doing, if there is one. */
   pending: State | null;
   viewer: { username: string; expiresAt: string } | null;
-  prints: { id: string; frame: Sample }[];
+  prints: { id: string }[];
   back: { href: string; label: string };
 };
 

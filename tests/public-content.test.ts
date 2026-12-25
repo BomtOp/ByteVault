@@ -1,14 +1,13 @@
 import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import { listedAlbums } from "@/content/albums";
 import { latestAlbums, shelves } from "@/content/home";
 
 describe("home page content", () => {
-  it("has both sizes of every picture it shows", () => {
-    for (const { frame } of [...latestAlbums, ...shelves.flatMap((s) => s.albums)]) {
-      expect(existsSync(`public/samples/${frame}.webp`)).toBe(true);
-      expect(existsSync(`public/samples/${frame}-s.webp`)).toBe(true);
-    }
+  it("only names albums that exist", () => {
+    const known = new Set(listedAlbums.map((a) => a.slug));
+    expect([...latestAlbums, ...shelves.flatMap((s) => s.albums)].filter((a) => !known.has(a.id))).toEqual([]);
   });
 });
 

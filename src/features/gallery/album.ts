@@ -1,5 +1,3 @@
-import type { Sample } from "@/content/home";
-
 export const categories = {
   fests: "Fests",
   talks: "Talks",
@@ -21,8 +19,6 @@ export type Album = {
   /** What is known of the date otherwise, such as "12 March". */
   dateNote: string | null;
   summary: string | null;
-  /** The drawn stand-in, shown until there is a cover. */
-  frame: Sample;
   /** Whether /covers/<slug> has a photograph. */
   cover: boolean;
   /** Null when it is not known. */

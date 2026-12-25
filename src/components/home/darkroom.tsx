@@ -4,19 +4,18 @@ import { useRef, useState, type PointerEvent } from "react";
 import { Doodle } from "@/components/doodles/doodle";
 import { Title } from "@/components/motion/title";
 import { Edge } from "@/components/site/edge";
-import { Frame } from "@/components/site/frame";
-import type { Sample } from "@/content/home";
+import { Cover, useSomeCovers } from "@/components/site/cover";
 
-const line: Sample[] = ["02", "09", "04", "07", "03", "06", "01", "08"];
 const lean = [-2.5, 1.8, -1.2, 2.6, 2, -2.2, 1.4, -1.8];
 
 function Prints({ developed }: { developed?: boolean }) {
+  const line = useSomeCovers(lean.length, 1);
   return (
     <ul className={developed ? "dark-prints is-developed" : "dark-prints"}>
-      {line.map((frame, i) => (
-        <li key={frame} style={{ rotate: `${lean[i]}deg` }}>
+      {line.map((id, i) => (
+        <li key={i} style={{ rotate: `${lean[i]}deg` }}>
           <i className="peg" />
-          <Frame frame={frame} sizes="(max-width: 760px) 44vw, 23vw" />
+          <Cover album={{ id }} sizes="(max-width: 760px) 44vw, 23vw" />
         </li>
       ))}
     </ul>
@@ -43,7 +42,7 @@ export function Darkroom() {
       </button>
       <div className="wrap dark-head">
         <Title id="dark-title" mark="dark." draw="ring">Some photos wait in the dark.</Title>
-        <p className="lead">Private albums stay undeveloped until you follow the club. Move the torch and take a peek at our drawings.</p>
+        <p className="lead">Private albums stay undeveloped until you follow the club. Move the torch and take a peek at a few covers.</p>
       </div>
       <div ref={room} className="dark-room" data-play aria-hidden="true" onPointerMove={shine} onPointerDown={shine}>
         <span className="dark-wire" />

@@ -1,19 +1,32 @@
 "use client";
 
-import { createContext, useContext, useState, type ReactNode } from "react";
-import type { Sample } from "@/content/home";
-import { Frame } from "./frame";
+import { createContext, useContext, useMemo, useState, type ReactNode } from "react";
 
 const Ready = createContext<ReadonlySet<string>>(new Set());
 
-/** Tells every cover on the page which albums have a photograph. */
-export const Covers = ({ ready, children }: { ready: string[]; children: ReactNode }) => <Ready value={new Set(ready)}>{children}</Ready>;
+/** Tells everything on the page which albums have a cover, newest first. */
+export function Covers({ ready, children }: { ready: string[]; children: ReactNode }) {
+  const slugs = ready.join(" ");
+  const value = useMemo(() => new Set(slugs.split(" ").filter(Boolean)), [slugs]);
+  return <Ready value={value}>{children}</Ready>;
+}
 
-/** An album's photograph from Drive, or its drawn stand-in when there is none or it can't be loaded. */
-export function Cover({ album, sizes, eager }: { album: { id: string; frame: Sample }; sizes: string; eager?: boolean }) {
+/** So many covers, spread over the whole archive. They repeat when there are too few. */
+export function useSomeCovers(count: number, from = 0): string[] {
+  const slugs = [...useContext(Ready)];
+  const step = Math.max(1, Math.floor(slugs.length / count));
+  return Array.from({ length: count }, (_, i) => slugs[(from + i * step) % slugs.length] ?? "");
+}
+
+/** Plain paper, the shape of a picture. Shown for an album nobody has picked a cover for, or when Drive doesn't answer. */
+const paper = `data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000"><path fill="#d9c8ff" d="M0 0h1600v1000H0z"/></svg>')}`;
+
+/** An album's photograph from Drive. */
+export function Cover({ album, sizes, eager }: { album: { id: string }; sizes: string; eager?: boolean }) {
   const ready = useContext(Ready).has(album.id);
   const [failed, setFailed] = useState(false);
-  if (!ready || failed) return <Frame frame={album.frame} sizes={sizes} eager={eager ? "first" : undefined} />;
+  // eslint-disable-next-line @next/next/no-img-element
+  if (!ready || failed) return <img src={paper} width={1600} height={1000} alt="" draggable={false} />;
   const src = (w: number) => `/covers/${album.id}?w=${w}`;
   return (
     // eslint-disable-next-line @next/next/no-img-element

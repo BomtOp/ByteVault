@@ -61,7 +61,7 @@ export function Archive({ albums, start }: { albums: Album[]; start: ArchiveQuer
                 <article className="card" style={{ rotate: `${lean[i % lean.length]}deg` }}>
                   {i % 4 === 1 && <span className="tape" aria-hidden="true" />}
                   <ViewTransition name={`cover-${album.slug}`} share="morph" default="none">
-                    <div className="card-photo"><Cover album={{ id: album.slug, frame: album.frame }} sizes="(max-width: 620px) 92vw, (max-width: 1000px) 46vw, 30vw" eager={i < 2} /></div>
+                    <div className="card-photo"><Cover album={{ id: album.slug }} sizes="(max-width: 620px) 92vw, (max-width: 1000px) 46vw, 30vw" eager={i < 2} /></div>
                   </ViewTransition>
                   <h2><Link href={`/events/${album.slug}`} className="cover-link">{album.title}</Link></h2>
                   <p>{[dateLabel(album), album.photoCount ? `${album.photoCount.toLocaleString("en-IN")} photos` : null].filter(Boolean).join(", ") || "Date to be confirmed"}</p>

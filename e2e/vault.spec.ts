@@ -4,7 +4,7 @@ import { expect, test, type Browser, type Page } from "@playwright/test";
 async function fakePictures(page: Page) {
   await page.route(/(?<!api)\/photos\/[^?]+\?/, async (route) => {
     const answer = await page.request.get(route.request().url());
-    return answer.status() === 404 ? route.fulfill({ status: 404 }) : route.fulfill({ path: "public/samples/02.webp", contentType: "image/webp" });
+    return answer.status() === 404 ? route.fulfill({ status: 404 }) : route.fulfill({ path: "public/crew/bit.webp", contentType: "image/webp" });
   });
 }
 test.afterEach(({ page }) => page.unrouteAll({ behavior: "ignoreErrors" }));

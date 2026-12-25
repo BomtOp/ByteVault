@@ -53,7 +53,7 @@ export default async function EventPage({ params }: PageProps<"/events/[slug]">)
             <div className="wrap event-cover">
               <span className="tape" aria-hidden="true" />
               <ViewTransition name={`cover-${album.slug}`} share="morph" default="none">
-                <div className="event-photo"><Cover album={{ id: album.slug, frame: album.frame }} sizes="(max-width: 1440px) 92vw, 1312px" eager /></div>
+                <div className="event-photo"><Cover album={{ id: album.slug }} sizes="(max-width: 1440px) 92vw, 1312px" eager /></div>
               </ViewTransition>
             </div>
           </section>
@@ -90,7 +90,7 @@ export default async function EventPage({ params }: PageProps<"/events/[slug]">)
                 </div>
                 <div className="card event-next-card">
                   <ViewTransition name={`cover-${next.slug}`} share="morph" default="none">
-                    <div className="card-photo"><Cover album={{ id: next.slug, frame: next.frame }} sizes="(max-width: 760px) 80vw, 40vw" /></div>
+                    <div className="card-photo"><Cover album={{ id: next.slug }} sizes="(max-width: 760px) 80vw, 40vw" /></div>
                   </ViewTransition>
                 </div>
               </div>
@@ -98,7 +98,7 @@ export default async function EventPage({ params }: PageProps<"/events/[slug]">)
           )}
         </Covers>
       </main>
-      <PageFoot drawn={!album.cover} />
+      <PageFoot />
       <Sparks />
     </MotionSettings>
   );
