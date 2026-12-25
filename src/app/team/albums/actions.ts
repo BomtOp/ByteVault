@@ -73,7 +73,7 @@ export async function readPhotos(slug: string): Promise<Note> {
     const account = readAccount();
     const files = await readFolder(folder, fetch, account);
     if (!files) return bad(account ? `The site can\u2019t open that folder. Share it with ${account.email} as a viewer.` : "The site can\u2019t open that folder. Private access isn\u2019t set up yet, so it only reads folders that are open to anyone with the link.");
-    if (!files.length) return bad("There are no photos directly in that folder. Photos inside sub-folders aren\u2019t read. Nothing was changed.");
+    if (!files.length) return bad("There are no photos in that folder. Nothing was changed.");
     const done = await asTeam<{ total: number; added: number; removed: number }>("store_photos", { p_slug: slug, p_folder: folder, p_files: files });
     if (!done) return bad("The folder changed while it was being read. Try again.");
     return good(`${done.total.toLocaleString("en-IN")} photos in the album: ${done.added} new, ${done.removed} removed.`);

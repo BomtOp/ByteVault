@@ -10,6 +10,7 @@ type Row = [slug: string, title: string, category: Category | null, year: string
 
 /** Newest first. A date is either a full ISO date or as much as the club's list gives. */
 const rows: Row[] = [
+  ["christmas-celebrations", "Christmas Celebrations", "campus", "2026-27", "2026-12-24"],
   ["directors-presentation", "Director's Presentation", "talks", "2026-27", "2026-12-11"],
   ["aws-event", "AWS Event", "workshops", "2026-27", "2026-12-10"],
   ["international-academic-collaboration", "Executive Talk on International Academic Collaboration", "talks", "2026-27", null],
