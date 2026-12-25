@@ -4,7 +4,8 @@ import { cookies } from "next/headers";
 import { cache } from "react";
 import { readSession, type Mode } from "@/features/unlock/unlock";
 import { databaseReady, db } from "./db";
-import { instagram, missingInstagramSettings } from "./instagram";
+import { instagram, instagramIsPublic, missingInstagramSettings } from "./instagram";
+import { currentToken } from "./instagram-token";
 import { hashToken } from "./secrets";
 
 /** "vault" is a visitor's access, "ticket" an unlock in progress, "team" an admin or member. */
@@ -25,11 +26,11 @@ const hasAdmin = unstable_cache(() => db<boolean>("has_admin"), ["has-admin"], {
 /** How codes get checked with the settings this server has. Nothing is ever approved without one of the two. */
 export const unlockMode = cache(async (): Promise<Mode> => {
   if (!databaseReady() || (process.env.UNLOCK_SECRET?.length ?? 0) < 32) return "off";
-  if (!missingInstagramSettings().length) return "instagram";
+  if (instagramIsPublic()) return "instagram";
   return (await hasAdmin()) ? "admin" : "off";
 });
 
-export const currentInstagram = () => (missingInstagramSettings().length ? null : instagram());
+export const currentInstagram = () => (missingInstagramSettings().length ? null : instagram(() => currentToken(db)));
 
 export const currentViewer = cache(async () => (databaseReady() ? readSession(db, currentInstagram(), await sessionToken()) : null));
 

@@ -2554,6 +2554,33 @@
     padding: 110px 20px 60px;
     background: var(--color-lilac);
   }
+  .plain {
+    padding-block: clamp(120px, 13vw, 190px) clamp(80px, 9vw, 130px);
+  }
+  .plain > :is(p, ul):not(.lead) {
+    max-width: 40em;
+    margin-top: 14px;
+    line-height: 1.6;
+  }
+  .plain h2 {
+    margin-top: 44px;
+    font-size: 1.6rem;
+    font-weight: 750;
+    line-height: 1.15;
+    letter-spacing: -0.025em;
+  }
+  .plain ul {
+    padding-left: 1.2em;
+    list-style: disc;
+  }
+  .plain li + li {
+    margin-top: 8px;
+  }
+  :is(.plain p, .gate-fine, .signoff-foot p) a {
+    font-weight: 650;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
   .desk {
     width: min(100%, 460px);
   }

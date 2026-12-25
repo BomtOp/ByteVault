@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
-import { decide, signIn } from "@/app/team/actions";
+import { decide, forget, signIn } from "@/app/team/actions";
 import { Said } from "@/components/team/said";
 import { TeamNav } from "@/components/team/team-nav";
 import type { Mode } from "@/features/unlock/unlock";
@@ -22,12 +22,13 @@ export function SignIn() {
 
 const about: Record<Mode, string> = {
   instagram: "Instagram checks codes by itself. Use this only when it can\u2019t.",
-  admin: "Automatic checking is off because Instagram isn\u2019t connected. Every code needs a person.",
+  admin: "Automatic checking isn\u2019t open to everyone yet, so codes need a person.",
   off: "Unlocking is closed until the server has all its settings.",
 };
 
 export function Desk({ member, mode }: { member: TeamMember; mode: Mode }) {
   const [note, send, busy] = useActionState(decide, null);
+  const [gone, remove, removing] = useActionState(forget, null);
   return (
     <div className="desk">
       <TeamNav member={member} here="codes" />
@@ -46,6 +47,16 @@ export function Desk({ member, mode }: { member: TeamMember; mode: Mode }) {
         </form>
       ) : (
         <p>Only admins can approve codes.</p>
+      )}
+      {member.role === "admin" && (
+        <form action={remove}>
+          <h2>Delete someone&rsquo;s details</h2>
+          <p>For people who ask. It ends their access and can&rsquo;t be undone.</p>
+          <label>Their username<input name="username" autoComplete="off" autoCapitalize="none" spellCheck={false} required /></label>
+          <label className="desk-tick"><input name="sure" type="checkbox" />They asked for this from that account</label>
+          <button className="button is-plain" disabled={removing}>Delete their details</button>
+          <Said note={gone} />
+        </form>
       )}
     </div>
   );

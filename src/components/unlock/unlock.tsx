@@ -111,7 +111,7 @@ export function Unlock({ mode, pending, viewer, prints, back }: Props) {
             </>
           )}
           {problem && <p role="alert" className="gate-problem">{problem}</p>}
-          {!open && mode !== "off" && <p className="gate-fine">We keep your Instagram username and whether you follow the club. {mode === "instagram" ? "We check again each week, and unfollowing ends access." : "Access lasts 30 days."}</p>}
+          {!open && mode !== "off" && <p className="gate-fine">We keep your Instagram username and whether you follow the club. {mode === "instagram" ? "We check again each week, and unfollowing ends access." : "Access lasts 30 days."} <Link href="/privacy">Privacy</Link></p>}
         </div>
 
         <AnimatePresence mode="wait" initial={false}>

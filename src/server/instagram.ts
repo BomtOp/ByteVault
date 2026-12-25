@@ -14,12 +14,16 @@ export type Instagram = {
 const settings = ["INSTAGRAM_ACCESS_TOKEN", "INSTAGRAM_ACCOUNT_ID", "INSTAGRAM_APP_SECRET", "INSTAGRAM_VERIFY_TOKEN"] as const;
 export const missingInstagramSettings = () => settings.filter((name) => !process.env[name]);
 
-export function instagram(get: typeof fetch = fetch): Instagram {
-  const headers = { Authorization: `Bearer ${process.env.INSTAGRAM_ACCESS_TOKEN}`, "Content-Type": "application/json" };
+/** Meta may deliver messages from the public only after App Review. Until the club has seen it work, others are approved by hand. */
+export const instagramIsPublic = () => !missingInstagramSettings().length && process.env.INSTAGRAM_PUBLIC === "yes";
+
+export function instagram(token: () => Promise<string>, get: typeof fetch = fetch): Instagram {
+  let known: Promise<string> | undefined;
+  const headers = async () => ({ Authorization: `Bearer ${await (known ??= token())}`, "Content-Type": "application/json" });
   return {
     async profile(sender) {
       try {
-        const answer = await get(`${host}/${encodeURIComponent(sender)}?fields=username,is_user_follow_business`, { headers, cache: "no-store", signal: AbortSignal.timeout(6000) });
+        const answer = await get(`${host}/${encodeURIComponent(sender)}?fields=username,is_user_follow_business`, { headers: await headers(), cache: "no-store", signal: AbortSignal.timeout(6000) });
         if (!answer.ok) {
           console.error(`Instagram profile check failed with ${answer.status}`);
           return null;
@@ -36,7 +40,7 @@ export function instagram(get: typeof fetch = fetch): Instagram {
       try {
         const answer = await get(`${host}/${process.env.INSTAGRAM_ACCOUNT_ID}/messages`, {
           method: "POST",
-          headers,
+          headers: await headers(),
           body: JSON.stringify({ recipient: { id: sender }, message: { text } }),
           signal: AbortSignal.timeout(6000),
         });

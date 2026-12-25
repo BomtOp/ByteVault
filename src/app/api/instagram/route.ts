@@ -1,6 +1,7 @@
 import { receive } from "@/features/unlock/unlock";
 import { databaseReady, db } from "@/server/db";
 import { instagram, messagesIn, missingInstagramSettings } from "@/server/instagram";
+import { currentToken } from "@/server/instagram-token";
 import { sameText, signedByMeta } from "@/server/secrets";
 
 const notReady = () => {
@@ -32,6 +33,7 @@ export async function POST(request: Request) {
   } catch {
     return new Response("Bad request", { status: 400 });
   }
-  for (const message of messagesIn(data)) await receive(db, instagram(), message);
+  const club = instagram(() => currentToken(db));
+  for (const message of messagesIn(data)) await receive(db, club, message);
   return new Response("OK");
 }

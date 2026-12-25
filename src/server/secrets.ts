@@ -1,4 +1,4 @@
-import { createHash, createHmac, randomBytes, randomInt, timingSafeEqual } from "node:crypto";
+import { createCipheriv, createDecipheriv, createHash, createHmac, randomBytes, randomInt, timingSafeEqual } from "node:crypto";
 
 /** Letters and digits that can't be mistaken for one another when read off a screen. */
 const alphabet = "23456789ABCDEFGHJKMNPQRSTVWXYZ";
@@ -19,6 +19,27 @@ export const hashToken = (token: string) => createHash("sha256").update(token).d
 export function hashShort(value: string, secret = process.env.UNLOCK_SECRET): string {
   if (!secret || secret.length < 32) throw new Error("UNLOCK_SECRET must be set to at least 32 characters");
   return createHmac("sha256", secret).update(value).digest("hex");
+}
+
+const sealKey = () => Buffer.from(hashShort("seal"), "hex");
+
+/** Encrypts something the server has to read again later. */
+export function seal(text: string): string {
+  const iv = randomBytes(12);
+  const cipher = createCipheriv("aes-256-gcm", sealKey(), iv);
+  const body = Buffer.concat([cipher.update(text, "utf8"), cipher.final()]);
+  return Buffer.concat([iv, cipher.getAuthTag(), body]).toString("base64url");
+}
+
+/** Null when it was sealed with another secret, or changed since. */
+export function unseal(sealed: string): string | null {
+  try {
+    const all = Buffer.from(sealed, "base64url");
+    const plain = createDecipheriv("aes-256-gcm", sealKey(), all.subarray(0, 12), { authTagLength: 16 }).setAuthTag(all.subarray(12, 28));
+    return Buffer.concat([plain.update(all.subarray(28)), plain.final()]).toString("utf8");
+  } catch {
+    return null;
+  }
 }
 
 export function sameText(a: string, b: string): boolean {
