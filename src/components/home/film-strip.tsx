@@ -1,12 +1,29 @@
 "use client";
 
-import { animate, motion, useMotionValue, useScroll, useTransform, type AnimationPlaybackControls } from "motion/react";
+import { animate, motion, useMotionValue, useScroll, useTransform, type AnimationPlaybackControls, type MotionValue } from "motion/react";
 import { useEffect, useRef, type PointerEvent } from "react";
 import { Doodle } from "@/components/doodles/doodle";
+import { Title } from "@/components/motion/title";
+import { Clapper } from "@/components/play/clapper";
+import { Edge } from "@/components/site/edge";
 import { Frame } from "@/components/site/frame";
 import { latestAlbums } from "@/content/home";
 
 type Drag = { id: number; x: number; y: number; scroll: number; moving: boolean; trail: { t: number; x: number }[] };
+
+/** The spool the film comes off. It turns as the film runs. */
+function Reel({ progress }: { progress: MotionValue<number> }) {
+  const rotate = useTransform(progress, [0, 1], [0, 540]);
+  return (
+    <motion.svg className="film-reel" viewBox="-100 -100 200 200" aria-hidden="true" style={{ rotate }}>
+      <circle r="98" />
+      {[0, 60, 120, 180, 240, 300].map((a) => (
+        <circle key={a} className="hole" r="23" cx={Math.cos((a * Math.PI) / 180) * 60} cy={Math.sin((a * Math.PI) / 180) * 60} />
+      ))}
+      <circle className="hole" r="9" />
+    </motion.svg>
+  );
+}
 
 /**
  * Vertical scroll moves the film sideways, one pixel for one pixel. Dragging
@@ -85,11 +102,12 @@ export function FilmStrip() {
 
   return (
     <section ref={scene} id="latest" className="film" aria-labelledby="film-title">
+      <Edge color="var(--color-lilac)" />
       <div className="film-stage">
+        <Reel progress={scrollYProgress} />
         <div className="wrap film-head">
-          <h2 id="film-title" className="title">
-            Fresh out of the camera
-          </h2>
+          <Title id="film-title" mark="camera.">Fresh out of the camera.</Title>
+          <Clapper />
           <p className="hand film-hint" aria-hidden="true">
             pull the film
             <Doodle name="arrow" />
@@ -97,6 +115,7 @@ export function FilmStrip() {
         </div>
         <div
           className="film-window"
+          data-play
           onPointerDown={onPointerDown}
           onPointerMove={onPointerMove}
           onPointerUp={onPointerUp}
