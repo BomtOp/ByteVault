@@ -10,7 +10,7 @@ Working: the home page, the archive with search and filters, album pages with a 
 
 Not built yet: managing the team on the site, analytics, the about page, and a form for photo removal (people message the club instead). Downloads have no daily limit.
 
-An album shows a photograph once it has a cover. Until then it shows a drawn scene. The two logos in `public/brand` are the club's and department's own artwork.
+Every picture of an event is one of the club's photographs. An album without a cover shows plain paper until the team picks one. The two logos in `public/brand` are the club's and department's own artwork.
 
 ## How unlocking works
 
@@ -69,7 +69,7 @@ The browser tests need Chromium once: `npx playwright install chromium`.
 | `src/server` | Server-only code: database, sessions, Instagram and Google Drive |
 | `supabase` | The database, and the script that reads photo lists from Drive |
 | `src/content` | Words and album names shown on the home page |
-| `scripts` | `npm run samples` acts out the stand-in pictures with the cast and saves them |
+| `scripts` | `npm run crew` renders the cast's portraits in `public/crew` |
 
 ## The look
 

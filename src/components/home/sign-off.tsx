@@ -151,7 +151,6 @@ export function SignOff() {
           <br />
           <Link href="/privacy">Privacy</Link>
         </p>
-        <p>The drawn scenes on this page hold the place until the club adds its photographs.</p>
         <a href={site.instagram.url} target="_blank" rel="noreferrer" className="button">
           @{site.instagram.handle}
         </a>

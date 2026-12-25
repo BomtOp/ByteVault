@@ -18,7 +18,7 @@ export default async function UnlockPage({ searchParams }: PageProps<"/unlock">)
   const state = ticket ? await unlockState(db, currentInstagram(), ticket) : null;
   const back = albums.find((a) => a.slug === from);
   const withCovers = albums.filter((a) => a.cover);
-  const prints = (withCovers.length >= 6 ? withCovers : albums).slice(0, 6).map((a) => ({ id: a.slug, frame: a.frame }));
+  const prints = (withCovers.length >= 6 ? withCovers : albums).slice(0, 6).map((a) => ({ id: a.slug }));
   return (
     <MotionSettings>
       <PageNav />

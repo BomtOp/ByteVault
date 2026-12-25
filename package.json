@@ -14,7 +14,7 @@
     "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run",
     "e2e": "playwright test",
-    "samples": "node scripts/make-samples.mjs",
+    "crew": "node scripts/make-crew.mjs",
     "db:local": "node scripts/local-db.mjs"
   },
   "dependencies": {

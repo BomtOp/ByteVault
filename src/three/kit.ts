@@ -134,7 +134,7 @@ type Options = {
   shadows?: boolean;
 };
 
-/** Flat, warm light shared by the live scenes and the script that renders the stand-in pictures. */
+/** Flat, warm light shared by the live scenes and the script that renders the cast's portraits. */
 export function light(scene: THREE.Scene, renderer: THREE.WebGLRenderer, shadows = false) {
   const key = new THREE.DirectionalLight(0xfff4e6, 2.3);
   key.position.set(-4, 7, 8);

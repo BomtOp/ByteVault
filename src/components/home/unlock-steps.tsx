@@ -7,18 +7,17 @@ import { Doodle } from "@/components/doodles/doodle";
 import { Scatter, type Mark } from "@/components/doodles/scatter";
 import { Title } from "@/components/motion/title";
 import { Edge } from "@/components/site/edge";
-import { Frame } from "@/components/site/frame";
-import { unlockSteps, type Sample } from "@/content/home";
+import { Cover, useSomeCovers } from "@/components/site/cover";
+import { unlockSteps } from "@/content/home";
 import { site } from "@/content/site";
 import { settle } from "@/lib/motion";
-
-const roll: Sample[] = ["01", "09", "03", "02", "07", "04", "05", "10"];
 
 const marks: Mark[] = [["heart", 46, 16, 4.4, "red", -12], ["plane", 56, 84, 5, "purple", 4], ["spark", 62, 34, 4.2, "red"], ["crown", 64, 62, 4.6, "purple", 12], ["squiggle", 3, 88, 4.4, "red"]];
 
 export function UnlockSteps({ open }: { open: boolean }) {
   const scene = useRef<HTMLElement>(null);
   const [step, setStep] = useState(0);
+  const roll = useSomeCovers(8);
   const { scrollYProgress } = useScroll({ target: scene, offset: ["start start", "end end"] });
   useMotionValueEvent(scrollYProgress, "change", (p) => setStep(p < 0.3 ? 0 : p < 0.62 ? 1 : 2));
 
@@ -60,8 +59,8 @@ export function UnlockSteps({ open }: { open: boolean }) {
                   <span>Following</span>
                 </i>
                 <div className="phone-posts">
-                  {roll.slice(0, 6).map((frame) => (
-                    <Frame key={frame} frame={frame} sizes="110px" />
+                  {roll.slice(0, 6).map((id, i) => (
+                    <Cover key={i} album={{ id }} sizes="110px" />
                   ))}
                 </div>
               </div>
@@ -76,10 +75,10 @@ export function UnlockSteps({ open }: { open: boolean }) {
               <div className="phone-page phone-roll">
                 <b>Your album</b>
                 <div>
-                  {roll.map((frame, i) => (
-                    <span key={frame} className="negative" style={{ transitionDelay: `${250 + i * 70}ms` }}>
-                      <Frame frame={frame} sizes="150px" />
-                      <Frame frame={frame} sizes="150px" />
+                  {roll.map((id, i) => (
+                    <span key={i} className="negative" style={{ transitionDelay: `${250 + i * 70}ms` }}>
+                      <Cover album={{ id }} sizes="150px" />
+                      <Cover album={{ id }} sizes="150px" />
                     </span>
                   ))}
                 </div>

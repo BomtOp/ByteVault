@@ -21,24 +21,24 @@ export default async function Home() {
   const [albums, mode] = await Promise.all([getAlbums(), unlockMode()]);
   return (
     <MotionSettings>
-      <a href="#latest" className="skip">
-        Skip to the albums
-      </a>
-      <Nav />
-      <main>
-        <Hero />
-        <Ribbons />
-        <Covers ready={albums.filter((a) => a.cover).map((a) => a.slug)}>
+      <Covers ready={albums.filter((a) => a.cover).map((a) => a.slug)}>
+        <a href="#latest" className="skip">
+          Skip to the albums
+        </a>
+        <Nav />
+        <main>
+          <Hero />
+          <Ribbons />
           <FilmStrip />
           <YearStacks />
-        </Covers>
-        <Darkroom />
-        <UnlockSteps open={mode !== "off"} />
-        <Campus />
-      </main>
-      <SignOff />
-      <Companion />
-      <Sparks />
+          <Darkroom />
+          <UnlockSteps open={mode !== "off"} />
+          <Campus />
+        </main>
+        <SignOff />
+        <Companion />
+        <Sparks />
+      </Covers>
     </MotionSettings>
   );
 }

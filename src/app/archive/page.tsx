@@ -21,7 +21,7 @@ export default async function ArchivePage({ searchParams }: PageProps<"/archive"
           <Archive albums={albums} start={query} />
         </Covers>
       </main>
-      <PageFoot drawn={albums.some((a) => !a.cover)} />
+      <PageFoot />
       <Sparks />
     </MotionSettings>
   );

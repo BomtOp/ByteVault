@@ -2,6 +2,7 @@
 
 import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useRef, useState } from "react";
+import { Cover, useSomeCovers } from "@/components/site/cover";
 import { useStill } from "@/lib/use-still";
 import type { Mood } from "@/three/toys";
 
@@ -14,12 +15,13 @@ const parts: Record<string, [Mood, string]> = {
   campus: ["cheer", "tap the sun!"],
   wall: ["wave", "sign the wall!"],
 };
-type Shot = { id: number; frame: number; turn: number };
+type Shot = { id: number; album: string; turn: number };
 
 export function Companion() {
   const canvas = useRef<HTMLCanvasElement>(null);
   const snap = useRef<{ act(mood: Mood): void; hop(): void; dispose(): void } | null>(null);
   const still = useStill();
+  const covers = useSomeCovers(12, 2);
   const [here, setHere] = useState("");
   const [away, setAway] = useState(false);
   const [says, setSays] = useState("");
@@ -78,7 +80,7 @@ export function Companion() {
   const take = () => {
     snap.current?.hop();
     setSays("say cheese!");
-    setShot((s) => ({ id: (s?.id ?? 0) + 1, frame: 1 + Math.floor(Math.random() * 10), turn: Math.random() * 24 - 12 }));
+    setShot((s) => ({ id: (s?.id ?? 0) + 1, album: covers[Math.floor(Math.random() * covers.length)]!, turn: Math.random() * 24 - 12 }));
   };
 
   return (
@@ -95,8 +97,7 @@ export function Companion() {
           <AnimatePresence>
             {shot && (
               <motion.div key={shot.id} className="companion-shot" aria-hidden="true" initial={{ y: 60, scale: 0.2, rotate: 0, opacity: 0 }} animate={{ y: 0, scale: 1, rotate: shot.turn, opacity: 1 }} exit={{ y: 160, rotate: shot.turn * 3, opacity: 0, transition: { duration: 0.35, ease: "easeIn" } }} transition={{ type: "spring", bounce: 0.35, duration: 0.7 }}>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={`/samples/${String(shot.frame).padStart(2, "0")}-s.webp`} width={640} height={400} alt="" />
+                <Cover album={{ id: shot.album }} sizes="160px" eager />
               </motion.div>
             )}
           </AnimatePresence>
