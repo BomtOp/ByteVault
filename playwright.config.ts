@@ -16,5 +16,18 @@ export default defineConfig({
     { name: "phone", use: { ...devices["Pixel 7"] } },
   ],
   // Tests the production build: run `npm run build` first.
-  webServer: { command: `npm start -- -p ${port}`, url: `http://localhost:${port}`, reuseExistingServer: !process.env.CI },
+  webServer: [
+    { command: "node e2e/database.mjs", port: 3211, reuseExistingServer: false },
+    {
+      command: `npm start -- -p ${port}`,
+      url: `http://localhost:${port}`,
+      reuseExistingServer: false,
+      env: {
+        SUPABASE_URL: "http://127.0.0.1:3211",
+        SUPABASE_SECRET_KEY: "local-secret",
+        UNLOCK_SECRET: "only-for-the-browser-tests-0000000000",
+        DRIVE_COVERS: "",
+      },
+    },
+  ],
 });

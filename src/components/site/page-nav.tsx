@@ -1,0 +1,28 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { site } from "@/content/site";
+
+const links = [["/archive", "Albums"], ["/unlock", "Unlock"]] as const;
+
+/** The same paper pill as the home page, for pages without sections to track. */
+export function PageNav() {
+  const here = usePathname();
+  return (
+    <header className="nav">
+      <div className="nav-bar">
+        <Link href="/" className="nav-name">{site.name}</Link>
+        <nav aria-label="Pages">
+          {links.map(([href, label]) => (
+            <Link key={href} href={href} className="nav-link" aria-current={here === href ? "page" : undefined}>
+              {here === href && <i />}
+              <span>{label}</span>
+            </Link>
+          ))}
+        </nav>
+        <a href={site.instagram.url} target="_blank" rel="noreferrer" className="button small nav-insta">Instagram</a>
+      </div>
+    </header>
+  );
+}
