@@ -1,0 +1,89 @@
+"use client";
+
+import { motion } from "motion/react";
+import { useRef, useState } from "react";
+import { Doodle } from "@/components/doodles/doodle";
+import { Frame } from "@/components/site/frame";
+import { shelves } from "@/content/home";
+import { settle, thrown } from "@/lib/motion";
+
+const lean = [-5, 3, -2, 6];
+
+export function YearStacks() {
+  const [open, setOpen] = useState<string | null>(null);
+  const table = useRef<HTMLDivElement>(null);
+  const shelf = shelves.find((s) => s.id === open);
+
+  return (
+    <section id="years" className="years" aria-labelledby="years-title">
+      <div className="wrap">
+        <div className="years-head">
+          <h2 id="years-title" className="title">
+            Pick a year, spread it out
+          </h2>
+          <Doodle name="camera" weight={3} className="years-camera" />
+        </div>
+
+        <div className="years-tabs" role="group" aria-label="Academic years">
+          {shelves.map((s) => (
+            <button
+              key={s.id}
+              type="button"
+              aria-expanded={open === s.id}
+              aria-controls="years-table"
+              onClick={() => setOpen(open === s.id ? null : s.id)}
+            >
+              {s.label}
+            </button>
+          ))}
+        </div>
+
+        <div ref={table} id="years-table" className="years-table" data-open={open ? "" : undefined}>
+          {shelves.map((s, column) =>
+            s.albums.map((album, i) => {
+              const isOpen = open === s.id;
+              const aside = open !== null && !isOpen;
+              return (
+                <motion.div
+                  key={`${s.id}-${album.title}`}
+                  className={`print print-${i} stack-${column}`}
+                  data-place={isOpen ? "spread" : aside ? "aside" : "stacked"}
+                  layout="position"
+                  transition={{ layout: { ...settle, delay: isOpen ? i * 0.045 : 0 } }}
+                  style={{ zIndex: isOpen ? 10 + i : i }}
+                >
+                  <motion.div
+                    className="print-turn"
+                    initial={false}
+                    animate={{ rotate: isOpen ? lean[i]! / 3 : lean[i]! + column * 2 - 2, scale: aside ? 0.94 : 1 }}
+                    transition={thrown}
+                  >
+                    <motion.figure
+                      className="print-card"
+                      drag={isOpen}
+                      dragConstraints={table}
+                      dragElastic={0.2}
+                      dragSnapToOrigin
+                      dragTransition={{ bounceStiffness: 320, bounceDamping: 28 }}
+                      whileDrag={{ scale: 1.04, zIndex: 30 }}
+                      onClick={() => !isOpen && setOpen(s.id)}
+                    >
+                      {isOpen && i === 0 && <span className="tape" aria-hidden="true" />}
+                      <Frame frame={album.frame} sizes="(max-width: 760px) 46vw, 25vw" />
+                      <figcaption className="hand" aria-hidden={!isOpen}>
+                        {isOpen ? album.title : i === 3 ? s.label : ""}
+                      </figcaption>
+                    </motion.figure>
+                  </motion.div>
+                </motion.div>
+              );
+            }),
+          )}
+        </div>
+        <p className="sr-only" aria-live="polite">
+          {shelf ? `${shelf.label}: ${shelf.albums.map((a) => a.title).join(", ")}` : ""}
+        </p>
+      </div>
+    </section>
+  );
+}
