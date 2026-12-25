@@ -1,6 +1,7 @@
 import { Campus } from "@/components/home/campus";
 import { Darkroom } from "@/components/home/darkroom";
 import { FilmStrip } from "@/components/home/film-strip";
+import { Glimpses } from "@/components/home/glimpses";
 import { Hero } from "@/components/home/hero";
 import { Ribbons } from "@/components/home/ribbons";
 import { SignOff } from "@/components/home/sign-off";
@@ -28,6 +29,7 @@ export default async function Home() {
           <Ribbons />
           <FilmStrip />
           <YearStacks />
+          <Glimpses />
           <Darkroom />
           <UnlockSteps open={mode !== "off"} />
           <Campus />

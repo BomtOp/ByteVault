@@ -10,6 +10,7 @@ import type { Mood } from "@/three/toys";
 const parts: Record<string, [Mood, string]> = {
   latest: ["dance", "roll the film!"],
   years: ["cheer", "spread them out!"],
+  glimpses: ["dance", "mix them up!"],
   darkroom: ["point", "shine a light in here"],
   unlock: ["wave", "follow, then DM!"],
   campus: ["cheer", "tap the sun!"],

@@ -28,7 +28,7 @@ test("loads without errors, sideways scroll or layout jumps", async ({ page }) =
   });
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-  for (const id of ["top", "latest", "years", "darkroom", "unlock", "campus", "wall"]) {
+  for (const id of ["top", "latest", "years", "glimpses", "darkroom", "unlock", "campus", "wall"]) {
     for (const p of [0, 0.5, 1]) {
       await scrollScene(page, id, p);
       await page.waitForTimeout(80);
@@ -128,6 +128,21 @@ test("a year spreads out and closes from the keyboard", async ({ page }) => {
   await expect(page.locator('.print[data-place="spread"]')).toHaveCount(4);
   await page.keyboard.press("Enter");
   await expect(year).toHaveAttribute("aria-expanded", "false");
+});
+
+test("the glimpses can be mixed up, and all of them stay", async ({ page }) => {
+  await page.goto("/");
+  await scrollScene(page, "glimpses", 0);
+  const links = page.locator("#glimpses li a");
+  await expect(links).toHaveCount(16);
+  const before = await links.allTextContents();
+  await page.getByRole("button", { name: "Mix them up" }).click();
+  await expect.poll(() => links.allTextContents()).not.toEqual(before);
+  expect((await links.allTextContents()).sort()).toEqual([...before].sort());
+  // The browser scrolls to where a print is at that moment, so let them land first.
+  await expect.poll(() => page.locator("#glimpses li").evaluateAll((all) => all.every((li) => getComputedStyle(li).transform === "none"))).toBe(true);
+  await links.last().focus();
+  await expect(links.last()).toBeInViewport();
 });
 
 test("scrolling walks through the unlock steps", async ({ page }) => {
