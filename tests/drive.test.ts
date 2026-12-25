@@ -94,6 +94,23 @@ describe("reading a folder", () => {
     expect(await readFolder(folder, get, account)).toEqual(["b", "c"]);
   });
 
+  it("reads sub-folders after the folder's own photos, and skips one it can't open", async () => {
+    const [faculty, closed, day] = ["s", "c", "d"].map((c) => c.repeat(33)) as [string, string, string];
+    const sub = (id: string, name: string) => `<div class="flip-entry" id="entry-${id}"><a href="https://drive.google.com/drive/folders/${id}"></a><div class="flip-entry-title">${name}</div></div>`;
+    const pages: Record<string, string> = {
+      [folder]: sub(faculty, "Faculty") + sub(closed, "Closed.jpg") + entry("top", "Z.jpg"),
+      [faculty]: entry("b", "2.JPG") + sub(day, "Day 1") + entry("a", "1.JPG") + sub(folder, "A loop"),
+      [day]: entry("c", "3.HEIC") + entry("film", "4.MOV"),
+    };
+    const { get } = google({ [view]: ({ url }) => (pages[url.searchParams.get("id")!] ? new Response(`<div class="flip-entries">${pages[url.searchParams.get("id")!]}</div>`) : new Response("Sign in")) });
+    expect(await readFolder(folder, get, null)).toEqual(["top", "a", "b", "c"]);
+    const inside = google({
+      [`${api}/`]: ({ url }) => Response.json({ id: url.pathname.split("/").pop() }),
+      [`${api}?`]: ({ url }) => Response.json({ files: url.searchParams.get("q")!.includes(faculty) ? [{ id: "a", name: "1.JPG", mimeType: "image/jpeg" }] : [{ id: faculty, name: "Faculty", mimeType: "application/vnd.google-apps.folder" }] }),
+    });
+    expect(await readFolder(folder, inside.get, account)).toEqual(["a"]);
+  });
+
   it("gives up rather than take half a list", async () => {
     const { get } = google({ [`${api}/${folder}`]: () => Response.json({ id: folder }), [`${api}?`]: () => Response.json({ files: [], incompleteSearch: true }) });
     await expect(readFolder(folder, get, account)).rejects.toThrow(/incomplete/);

@@ -87,8 +87,12 @@ export async function fetchPicture(id: string, width: Width, get: Get = fetch, a
 
 const isPhoto = (name: string) => /\.(jpe?g|png|heic)$/i.test(name);
 const byName = new Intl.Collator("en", { numeric: true });
-type File = { id: string; name: string };
-const inOrder = (files: File[]) => files.filter((f) => isPhoto(f.name)).sort((a, b) => byName.compare(a.name, b.name) || (a.id < b.id ? -1 : 1)).map((f) => f.id);
+type File = { id: string; name: string; isFolder?: boolean };
+type Entry = { id: string; name: string; mimeType?: string };
+const inOrder = (files: File[]) => files.filter((f) => !f.isFolder && isPhoto(f.name)).sort((a, b) => byName.compare(a.name, b.name) || (a.id < b.id ? -1 : 1)).map((f) => f.id);
+
+/** An album spread over more folders than this is more likely the wrong folder. */
+const mostFolders = 50;
 
 /** What anyone with the folder's link would see. Null when the folder is closed. */
 async function openFolder(folder: string, get: Get): Promise<File[] | null> {
@@ -96,7 +100,7 @@ async function openFolder(folder: string, get: Get): Promise<File[] | null> {
   if (answer.status >= 500 || answer.status === 429) throw new Error(`Drive answered ${answer.status}`);
   const page = answer.ok ? await answer.text() : "";
   if (!page.includes("flip-entries")) return null;
-  return page.split('id="entry-').slice(1).map((piece) => ({ id: /^[\w-]+/.exec(piece)?.[0] ?? "", name: /flip-entry-title">([^<]*)</.exec(piece)?.[1] ?? "" }));
+  return page.split('id="entry-').slice(1).map((piece) => ({ id: /^[\w-]+/.exec(piece)?.[0] ?? "", name: /flip-entry-title">([^<]*)</.exec(piece)?.[1] ?? "", isFolder: /href="([^"]*)"/.exec(piece)?.[1]?.includes("/folders/") ?? false }));
 }
 
 async function closedFolder(account: Account, folder: string, get: Get): Promise<File[] | null> {
@@ -104,15 +108,15 @@ async function closedFolder(account: Account, folder: string, get: Get): Promise
   const files: File[] = [];
   let page = "";
   do {
-    const part = await ask<{ files: File[]; nextPageToken?: string; incompleteSearch?: boolean }>(
+    const part = await ask<{ files: Entry[]; nextPageToken?: string; incompleteSearch?: boolean }>(
       account,
       "",
-      { q: `'${folder}' in parents and trashed = false`, fields: "nextPageToken,incompleteSearch,files(id,name)", pageSize: "1000", includeItemsFromAllDrives: "true", ...(page && { pageToken: page }) },
+      { q: `'${folder}' in parents and trashed = false`, fields: "nextPageToken,incompleteSearch,files(id,name,mimeType)", pageSize: "1000", includeItemsFromAllDrives: "true", ...(page && { pageToken: page }) },
       get,
     );
     // Half a list would look like deleted photos.
     if (!part || part.incompleteSearch) throw new Error("Drive gave an incomplete list");
-    files.push(...part.files);
+    files.push(...part.files.map(({ id, name, mimeType }) => ({ id, name, isFolder: mimeType === "application/vnd.google-apps.folder" })));
     page = part.nextPageToken ?? "";
   } while (page);
   return files;
@@ -123,11 +127,25 @@ export async function isOpen(folder: string, photo: string | undefined, get: Get
   return (await openFolder(folder, get)) !== null || (photo !== undefined && (await openPicture(photo, 640, get)) !== null);
 }
 
-/** The photos directly inside a folder, by name. Null when neither the account nor the public can see it. Sub-folders, raw files and videos are left out. */
+/**
+ * The photos in a folder and its sub-folders: the folder's own first, by name, then each sub-folder's.
+ * Null when neither the account nor the public can see the folder. Raw files and videos are left out,
+ * and so is a sub-folder nobody but its owner can open.
+ */
 export async function readFolder(folder: string, get: Get = fetch, account = readAccount()): Promise<string[] | null> {
   if (!/^[\w-]{20,80}$/.test(folder)) return null;
-  const files = (account && (await closedFolder(account, folder, get))) || (await openFolder(folder, get));
-  return files && inOrder(files);
+  const photos = new Set<string>();
+  const folders = new Set([folder]);
+  // A set hands out what is added while it is being walked, so sub-folders of sub-folders are read too.
+  for (const one of folders) {
+    const files = (account && (await closedFolder(account, one, get))) || (await openFolder(one, get));
+    if (!files && one === folder) return null;
+    for (const id of inOrder(files ?? [])) photos.add(id);
+    for (const sub of (files ?? []).filter((f) => f.isFolder).sort((a, b) => byName.compare(a.name, b.name))) folders.add(sub.id);
+    // Half a list would look like deleted photos.
+    if (folders.size > mostFolders) throw new Error("That folder has too many sub-folders");
+  }
+  return [...photos];
 }
 
 /** Finds the folder's id in a pasted link. */

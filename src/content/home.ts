@@ -7,6 +7,7 @@
 export type Album = { id: string; title: string; note?: string };
 
 export const latestAlbums: Album[] = [
+  { id: "christmas-celebrations", title: "Christmas Celebrations", note: "24 December" },
   { id: "directors-presentation", title: "Director's Presentation", note: "11 December" },
   { id: "aws-event", title: "AWS Event", note: "10 December" },
   { id: "bathukamma-sambaralu", title: "Bathukamma Sambaralu", note: "2026" },
