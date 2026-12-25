@@ -1,9 +1,9 @@
 import * as THREE from "three";
-import { ball, box, flat, group, hoop, mesh, puffed, rod, rope, tone, vinyl } from "./kit";
+import { ball, box, flat, group, hoop, mesh, paint, puffed, rod, rope, tone } from "./kit";
 
 /** Club kit, each about two units tall and centred, ready to float, be thrown or be held. */
-const glass = () => vinyl(0x232a4d, { roughness: 0.06, clearcoat: 1 });
-const metal = () => vinyl(tone.steel, { roughness: 0.25, metalness: 0.6 });
+const glass = () => paint(0x232a4d);
+const metal = () => paint(tone.steel);
 
 export function camera(color = tone.red) {
   return group(

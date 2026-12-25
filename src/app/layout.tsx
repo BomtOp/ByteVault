@@ -12,7 +12,7 @@ export const metadata: Metadata = {
   description: "Event photographs from St. Martin's Engineering College, Hyderabad, by Byte Club, the CSE media club.",
 };
 
-export const viewport: Viewport = { themeColor: "#ff4a22", colorScheme: "light" };
+export const viewport: Viewport = { themeColor: "#ffe3e6", colorScheme: "light" };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (

@@ -34,7 +34,7 @@ export function Darkroom() {
   };
   return (
     <section id="darkroom" className="dark" data-lit={lit || undefined} aria-labelledby="dark-title">
-      <Edge color="var(--color-night)" />
+      <Edge paper="var(--color-night)" />
       <button type="button" className="cord" aria-pressed={lit} onClick={() => setLit(!lit)}>
         <span className="cord-lamp" aria-hidden="true" />
         <span className="cord-string" aria-hidden="true" />
@@ -43,7 +43,7 @@ export function Darkroom() {
       </button>
       <div className="wrap dark-head">
         <Title id="dark-title" mark="dark." draw="ring">Some photos wait in the dark.</Title>
-        <p className="lead">Private albums stay undeveloped until you follow the club. Move the torch and take a peek at our toys.</p>
+        <p className="lead">Private albums stay undeveloped until you follow the club. Move the torch and take a peek at our drawings.</p>
       </div>
       <div ref={room} className="dark-room" data-play aria-hidden="true" onPointerMove={shine} onPointerDown={shine}>
         <span className="dark-wire" />

@@ -9,8 +9,8 @@ import { site } from "@/content/site";
 import { useStill } from "@/lib/use-still";
 
 const marks: Mark[] = [
-  ["crown", 6, 17, 4.6, "yellow", -10], ["spark", 26, 60, 3.4, "cream"], ["mic", 4, 50, 4.4, "pink", -12], ["bolt", 91, 18, 4.4, "yellow", 12],
-  ["heart", 70, 58, 3.4, "pink", 14], ["camera", 92, 48, 4.8, "cream", 8], ["bulb", 15, 34, 4, "cream", -8], ["squiggle", 82, 36, 4.2, "yellow"],
+  ["crown", 6, 17, 4.6, "rose", -10], ["spark", 26, 60, 3.4, "purple"], ["mic", 4, 50, 4.4, "red", -12], ["bolt", 91, 18, 4.4, "orange", 12],
+  ["heart", 70, 58, 3.4, "rose", 14], ["camera", 92, 48, 4.8, "purple", 8], ["bulb", 15, 34, 4, "blue", -8], ["squiggle", 82, 36, 4.2, "red"],
 ];
 
 /** Scrolling calls each of the crew to the front, while their kit orbits the stage. */
@@ -63,6 +63,7 @@ export function Hero() {
                 <motion.span
                   key={i}
                   className={`logo-letter l${w * 4 + i}`}
+                  data-letter={letter}
                   whileHover={{ y: "-9%", rotate: i % 2 ? 9 : -9, scale: 1.06 }}
                   transition={{ type: "spring", bounce: 0.6, duration: 0.6 }}
                 >
@@ -73,7 +74,7 @@ export function Hero() {
           ))}
         </h1>
         <div className="hero-floor" aria-hidden="true">
-          <Edge color="var(--color-purple)" />
+          <Edge paper="var(--paper-deep)" />
         </div>
         <canvas ref={canvas} className="hero-canvas" aria-hidden="true" />
         {flat && (

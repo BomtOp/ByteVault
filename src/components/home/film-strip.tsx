@@ -6,7 +6,7 @@ import { Doodle } from "@/components/doodles/doodle";
 import { Title } from "@/components/motion/title";
 import { Clapper } from "@/components/play/clapper";
 import { Edge } from "@/components/site/edge";
-import { Frame } from "@/components/site/frame";
+import { Cover } from "@/components/site/cover";
 import { latestAlbums } from "@/content/home";
 
 type Drag = { id: number; x: number; y: number; scroll: number; moving: boolean; trail: { t: number; x: number }[] };
@@ -102,7 +102,7 @@ export function FilmStrip() {
 
   return (
     <section ref={scene} id="latest" className="film" aria-labelledby="film-title">
-      <Edge color="var(--color-lilac)" />
+      <Edge paper="var(--paper-film)" />
       <div className="film-stage">
         <Reel progress={scrollYProgress} />
         <div className="wrap film-head">
@@ -124,7 +124,7 @@ export function FilmStrip() {
           <motion.ol ref={film} className="film-run" style={{ x }}>
             {latestAlbums.map((album, i) => (
               <li key={`${album.title}-${album.note}`} className="film-frame">
-                <Frame frame={album.frame} sizes="(max-width: 760px) 84vw, 60vw" />
+                <Cover album={album} sizes="(max-width: 760px) 84vw, 60vw" />
                 <div className="film-caption">
                   <h3>{album.title}</h3>
                   {album.note && <p>{album.note}</p>}

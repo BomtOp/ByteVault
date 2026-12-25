@@ -4,7 +4,7 @@
  * Run `npm run samples` to render them again.
  */
 import * as THREE from "three";
-import { ball, box, flat, group, hoop, light, mesh, rod, rope, tone, vinyl, type V3 } from "../src/three/kit";
+import { ball, box, flat, group, hoop, light, mesh, rod, rope, tone, paint, outlined, type V3 } from "../src/three/kit";
 import { balloon, bolt, heart, star } from "../src/three/props";
 import { create, student, type Look, type Mood, type Toy } from "../src/three/toys";
 
@@ -13,10 +13,11 @@ renderer.setSize(1600, 1000);
 document.body.append(renderer.domElement);
 
 const skins = [0xc98a5e, 0x9a5f3c, 0xe0ac80, 0x7d4a2e, 0xb9794f];
-const styles: Look["style"][] = ["bob", "curls", "bun", "mop", "plait"];
+const styles: Look["style"][] = ["bob", "tails", "bun", "spiky", "plait"];
+const eyeTones = [0x8c52ff, 0xff7a2e, 0x2f8f6b, 0x3d5afe, 0xc23b6e];
 const tops = [tone.pink, tone.blue, tone.leaf, tone.red, tone.orange, tone.yellow];
 const person = (i: number, more: Partial<Look> = {}) =>
-  student({ skin: skins[i % 5]!, hair: [0x241618, 0x3a221c, 0x1c1a26][i % 3]!, style: styles[i % 5]!, top: tops[i % 6]!, trim: tone.cream, trousers: [tone.ink, 0x3a4a8c, tone.purple][i % 3]!, shoes: [tone.yellow, tone.red, 0xffffff][i % 3]!, glasses: i % 4 === 2, ...more });
+  student({ skin: skins[i % 5]!, hair: [0x2b2350, 0x4a1f2f, 0x1f2447][i % 3]!, tips: [tone.purple, tone.orange, undefined][i % 3], eyes: eyeTones[i % 5]!, style: styles[i % 5]!, top: tops[i % 6]!, trim: tone.cream, trousers: [tone.ink, 0x3a4a8c, tone.purple][i % 3]!, shoes: [tone.yellow, tone.red, 0xffffff][i % 3]!, glasses: i % 4 === 2, ...more });
 
 type Cast = { put: (toy: Toy, mood: Mood, x: number, z?: number, turn?: number, size?: number, look?: number) => void; add: (o: THREE.Object3D, at: V3, size?: number, turn?: V3) => void; scene: THREE.Scene };
 
@@ -70,7 +71,7 @@ const sets: Record<string, (c: Cast) => void> = {
     room(scene, 0x7fd0ff, 0x49b86c);
     add(cloud(), [-4.8, 5, -5], 1.2);
     add(cloud(), [4.6, 5.6, -5], 0.9);
-    const cup = group(mesh(new THREE.LatheGeometry([[0.1, 0], [0.55, 0], [0.5, 0.14], [0.14, 0.3], [0.14, 0.62], [0.62, 1.05], [0.72, 1.9], [0.64, 1.9]].map(([x, y]) => new THREE.Vector2(x, y)), 40), vinyl(tone.yellow, { metalness: 0.45, roughness: 0.2, side: THREE.DoubleSide })), hoop(0.36, 0.08, tone.yellow, [0.8, 1.45, 0]), hoop(0.36, 0.08, tone.yellow, [-0.8, 1.45, 0]));
+    const cup = group(mesh(new THREE.LatheGeometry([[0.1, 0], [0.55, 0], [0.5, 0.14], [0.14, 0.3], [0.14, 0.62], [0.62, 1.05], [0.72, 1.9], [0.64, 1.9]].map(([x, y]) => new THREE.Vector2(x, y)), 40), paint(tone.yellow, { side: THREE.DoubleSide })), hoop(0.36, 0.08, tone.yellow, [0.8, 1.45, 0]), hoop(0.36, 0.08, tone.yellow, [-0.8, 1.45, 0]));
     add(cup, [0, 2.9, 0.75], 0.75);
     put(person(3, { top: tone.red }), "cheer", -0.75, 0.3, 0.2, 1.05);
     put(person(2), "cheer", 0.85, 0.3, -0.2, 1.05);
@@ -194,7 +195,7 @@ view.lookAt(0, 2.55, 0);
       o.position.set(...at);
       o.rotation.set(...turn);
       o.scale.setScalar(size);
-      scene.add(o);
+      scene.add(outlined(o));
     },
   });
   renderer.render(scene, view);
@@ -218,9 +219,9 @@ const cutouts: Record<string, () => [Toy, Mood, number]> = {
   for (let i = 0; i < 40; i++) toy.update(0.04, 1 + i * 0.04);
   toy.root.rotation.y = turn;
   scene.add(toy.root);
-  const lens = new THREE.PerspectiveCamera(24, 1.6, 0.1, 50);
+  const lens = new THREE.PerspectiveCamera(27, 1.6, 0.1, 50);
   lens.position.set(0, 1.9, 9.4);
-  lens.lookAt(0, 1.68, 0);
+  lens.lookAt(0, 1.78, 0);
   renderer.render(scene, lens);
   return renderer.domElement.toDataURL("image/png");
 };

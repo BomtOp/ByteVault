@@ -6,7 +6,6 @@ import { site } from "@/content/site";
 import { settle } from "@/lib/motion";
 
 const links = [
-  ["crew", "Crew"],
   ["latest", "Latest"],
   ["years", "Years"],
   ["unlock", "Unlock"],

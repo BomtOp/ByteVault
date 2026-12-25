@@ -28,7 +28,7 @@ test("loads without errors, sideways scroll or layout jumps", async ({ page }) =
   });
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-  for (const id of ["top", "crew", "latest", "years", "darkroom", "unlock", "campus", "wall"]) {
+  for (const id of ["top", "latest", "years", "darkroom", "unlock", "campus", "wall"]) {
     for (const p of [0, 0.5, 1]) {
       await scrollScene(page, id, p);
       await page.waitForTimeout(80);
@@ -45,19 +45,6 @@ test("scrolling brings each of the crew to the front", async ({ page }) => {
     await scrollScene(page, "top", p);
     await expect(page.locator(".hero-line")).toHaveText(line);
   }
-});
-
-test("choosing one of the crew and a move works from the keyboard", async ({ page }) => {
-  await page.goto("/");
-  const mike = page.getByRole("button", { name: "Mike" });
-  await mike.focus();
-  await page.keyboard.press("Enter");
-  await expect(mike).toHaveAttribute("aria-pressed", "true");
-  await expect(page.locator(".crew-bio")).toContainText("crown");
-  const dance = page.getByRole("button", { name: "Dance" });
-  await dance.focus();
-  await page.keyboard.press("Space");
-  await expect(dance).toHaveAttribute("aria-pressed", "true");
 });
 
 test("the cord develops the prints and the sun brings the night", async ({ page }) => {
@@ -200,4 +187,9 @@ test("a missing page says so and leads home", async ({ page }) => {
   expect(response?.status()).toBe(404);
   await page.getByRole("link", { name: "Back to Byte Vault" }).click();
   await expect(page).toHaveURL("/");
+});
+
+test("an album without a cover has no public picture", async ({ request }) => {
+  for (const path of ["/covers/innovex?w=640", "/covers/nothing?w=640", "/covers/innovex?w=99999", "/covers/innovex"])
+    expect((await request.get(path)).status()).toBe(404);
 });

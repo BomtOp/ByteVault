@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { createStage, damp, flat, group, mesh, smooth, tone, vinyl } from "./kit";
+import { createStage, damp, flat, group, mesh, outlined, smooth, tone } from "./kit";
 import { props, type PropName } from "./props";
 import { create, members, type Mood } from "./toys";
 
@@ -35,14 +35,14 @@ export function createHero({ canvas, surface, still, onReady }: Props) {
     return { toy, x: 0, z: 0, size: 0, poked: 0 };
   });
   const items = orbit.map((slot, i) => {
-    const hold = group(props[slot.prop]());
+    const hold = outlined(group(props[slot.prop]()));
     hold.userData.pick = 10 + i;
     return { ...slot, hold, push: new THREE.Vector2(), speed: new THREE.Vector2(), spin: 0, spinning: 0, born: 0 };
   });
   let held: (typeof items)[number] | null = null;
   const grab = new THREE.Vector2();
 
-  const bits = new THREE.InstancedMesh(new THREE.BoxGeometry(0.16, 0.24, 0.02), vinyl(0xffffff, { roughness: 0.7 }), 60);
+  const bits = new THREE.InstancedMesh(new THREE.BoxGeometry(0.16, 0.24, 0.02), flat(0xffffff), 60);
   bits.frustumCulled = false;
   const bit = new THREE.Object3D();
   const falls = Array.from({ length: bits.count }, (_, i) => {

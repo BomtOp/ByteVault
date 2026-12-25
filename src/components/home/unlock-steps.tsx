@@ -23,7 +23,7 @@ export function UnlockSteps() {
 
   return (
     <section ref={scene} id="unlock" className="unlock" aria-labelledby="unlock-title">
-      <Edge color="var(--color-pink)" />
+      <Edge paper="var(--paper-unlock)" />
       <div className="unlock-hold">
         <Scatter marks={marks} />
       <div className="unlock-stage wrap">

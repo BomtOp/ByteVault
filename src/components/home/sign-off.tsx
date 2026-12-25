@@ -101,7 +101,7 @@ export function SignOff() {
   const yard = useRef<HTMLDivElement>(null);
   return (
     <footer id="wall" className="signoff">
-      <Edge color="var(--color-purple)" />
+      <Edge paper="var(--paper-deep)" />
       <div className="wrap wall">
         <div>
           <Title id="wall-title" mark="wall.">Sign the wall.</Title>
@@ -124,6 +124,7 @@ export function SignOff() {
           <motion.span
             key={i}
             className={`logo-letter l${i}`}
+            data-letter={letter}
             initial={{ y: "-70%", rotate: i % 2 ? 24 : -24, opacity: 0 }}
             whileInView={{ y: 0, rotate: 0, opacity: 1 }}
             viewport={{ once: true, amount: 0.4 }}
@@ -147,7 +148,7 @@ export function SignOff() {
           <br />
           {site.college}, {site.city}
         </p>
-        <p>The pictures on this page are toy scenes that hold the place until the club adds its photographs.</p>
+        <p>The drawn scenes on this page hold the place until the club adds its photographs.</p>
         <a href={site.instagram.url} target="_blank" rel="noreferrer" className="button">
           @{site.instagram.handle}
         </a>

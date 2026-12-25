@@ -5,7 +5,7 @@ import { useRef, useState } from "react";
 import { Scatter, type Mark } from "@/components/doodles/scatter";
 import { Title } from "@/components/motion/title";
 import { Edge } from "@/components/site/edge";
-import { Frame } from "@/components/site/frame";
+import { Cover } from "@/components/site/cover";
 import { shelves } from "@/content/home";
 import { settle, thrown } from "@/lib/motion";
 
@@ -19,7 +19,7 @@ export function YearStacks() {
 
   return (
     <section id="years" className="years" aria-labelledby="years-title">
-      <Edge color="var(--color-yellow)" />
+      <Edge paper="var(--paper-years)" />
       <Scatter marks={marks} />
       <div className="wrap">
         <Title id="years-title" mark="year," draw="ring">Pick a year, spread it out.</Title>
@@ -69,7 +69,7 @@ export function YearStacks() {
                       onClick={() => !isOpen && setOpen(s.id)}
                     >
                       {isOpen && i === 0 && <span className="tape" aria-hidden="true" />}
-                      <Frame frame={album.frame} sizes="(max-width: 760px) 46vw, 25vw" />
+                      <Cover album={album} sizes="(max-width: 760px) 46vw, 25vw" />
                       <figcaption className="hand" aria-hidden={!isOpen}>
                         {isOpen ? album.title : i === 3 ? s.label : ""}
                       </figcaption>
