@@ -220,3 +220,9 @@ test("the daily job is harmless to call", async ({ request }) => {
   expect(answer.status()).toBe(200);
   expect(await answer.text()).toBe("OK");
 });
+
+test("the connection check names the settings that are missing", async ({ page }) => {
+  await signIn(page, "admin");
+  await page.getByRole("button", { name: "Check the connection" }).click();
+  await expect(page.getByText("The server is missing INSTAGRAM_ACCESS_TOKEN")).toBeVisible();
+});

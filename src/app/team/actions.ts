@@ -2,8 +2,9 @@
 
 import { revalidatePath } from "next/cache";
 import { databaseReady, db } from "@/server/db";
+import { missingInstagramSettings } from "@/server/instagram";
 import { findCode, hashShort, hashToken, newToken } from "@/server/secrets";
-import { dropCookie, readCookie, setCookie } from "@/server/session";
+import { currentInstagram, currentTeamMember, dropCookie, readCookie, setCookie } from "@/server/session";
 
 export type Note = { good: boolean; text: string } | null;
 const field = (form: FormData, name: string, most: number) => String(form.get(name) ?? "").trim().slice(0, most);
@@ -88,4 +89,14 @@ export async function forget(_: Note, form: FormData): Promise<Note> {
     console.error("Could not delete a person", error);
     return { good: false, text: "Nothing was deleted. Try again." };
   }
+}
+
+/** Tries the club's Instagram connection for real, and asks Meta to send its messages here. */
+export async function checkInstagram(): Promise<Note> {
+  if ((await currentTeamMember())?.role !== "admin") return { good: false, text: "Only admins can do this. Sign in again if you are one." };
+  const missing = missingInstagramSettings();
+  const club = currentInstagram();
+  if (!club) return { good: false, text: `The server is missing ${missing.join(", ")}. After adding settings, the site has to be redeployed.` };
+  const result = await club.connect();
+  return "problem" in result ? { good: false, text: result.problem } : { good: true, text: `Connected to @${result.username}. Meta agreed to send its messages here. Now send a code from another account to see it work.` };
 }
