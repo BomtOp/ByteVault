@@ -1,5 +1,5 @@
 /**
- * Public album covers, streamed from the club's Google Drive.
+ * Public album covers for a site without a database. With one, the team picks covers at /team/albums.
  *
  * DRIVE_COVERS is a JSON object of album id to Drive file id, set on the server:
  *   {"ignite-2026-day-1":"<file id>"}

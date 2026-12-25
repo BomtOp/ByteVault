@@ -7,13 +7,13 @@ import { databaseReady, db } from "@/server/db";
 import { hashToken } from "@/server/secrets";
 import type { Album, PhotoPage } from "./album";
 
-const stored = unstable_cache(() => db<Album[]>("list_albums"), ["albums"], { revalidate: 60 });
+const stored = unstable_cache(() => db<Album[]>("list_albums"), ["albums"], { revalidate: 60, tags: ["albums"] });
 
 /** Every published album, newest first. */
 export const getAlbums = cache(async (): Promise<Album[]> => {
+  if (databaseReady()) return stored();
   const chosen = covers();
-  const albums = databaseReady() ? await stored() : listedAlbums;
-  return albums.map((album) => ({ ...album, cover: chosen.has(album.slug) || ("cover" in album && album.cover === true) }));
+  return listedAlbums.map((album) => ({ ...album, cover: chosen.has(album.slug) }));
 });
 
 /** Sixty photos this visitor may see: from the previews, or from the whole album with a live session. */

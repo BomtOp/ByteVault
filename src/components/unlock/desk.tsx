@@ -1,11 +1,11 @@
 "use client";
 
 import { useActionState } from "react";
-import { decide, signIn, signOut, type Note } from "@/app/team/actions";
+import { decide, signIn } from "@/app/team/actions";
+import { Said } from "@/components/team/said";
+import { TeamNav } from "@/components/team/team-nav";
 import type { Mode } from "@/features/unlock/unlock";
 import type { TeamMember } from "@/server/session";
-
-const Said = ({ note }: { note: Note }) => <p role="status" className="desk-note" data-good={note?.good || undefined}>{note?.text}</p>;
 
 export function SignIn() {
   const [note, send, busy] = useActionState(signIn, null);
@@ -30,10 +30,7 @@ export function Desk({ member, mode }: { member: TeamMember; mode: Mode }) {
   const [note, send, busy] = useActionState(decide, null);
   return (
     <div className="desk">
-      <div className="desk-who">
-        <span>{member.name}</span>
-        <form action={signOut}><button className="gate-quiet">Sign out</button></form>
-      </div>
+      <TeamNav member={member} here="codes" />
       <h1>Approve a code</h1>
       <p>{about[mode]}</p>
       {member.role === "admin" ? (

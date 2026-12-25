@@ -1,8 +1,8 @@
--- Reads the photo list of every album from its Google Drive folder.
--- Run it by hand in Supabase's SQL editor, and again whenever photos are added.
+-- Reads the photo lists of many albums at once from Google Drive. Run it by hand in Supabase's SQL editor.
+-- For one album, use "Read photos from Drive" at /team/albums instead.
 --
 -- It uses Drive's public folder view, so it only works while a folder is open to
--- anyone with the link. Closed folders need a service account, which isn't built yet.
+-- anyone with the link. The team page also reads closed ones.
 -- Videos, raw files and sub-folders are left out.
 
 create extension if not exists http with schema extensions;

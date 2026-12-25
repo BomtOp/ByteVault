@@ -138,7 +138,8 @@ test("scrolling walks through the unlock steps", async ({ page }) => {
     await expect(step).toContainText(title);
     await expect(step).toHaveCSS("opacity", "1");
   }
-  await expect(page.getByText("Unlocking isn\u2019t open yet")).toBeVisible();
+  // The page is built without a database and learns of the sample one when it refreshes, so either can be true here.
+  await expect(page.getByText("Unlocking isn\u2019t open yet").or(page.getByRole("link", { name: "Get my code" }))).toBeVisible();
 });
 
 for (const [width, height] of [[360, 640], [844, 390]] as const) {
