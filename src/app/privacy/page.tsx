@@ -28,7 +28,7 @@ export default function PrivacyPage() {
           <p>We read the one-time code in your message. The message itself stays in the club&rsquo;s Instagram inbox and is not copied here. We don&rsquo;t ask Instagram for your photos, your followers or your password.</p>
 
           <h2>What we use it for</h2>
-          <p>Only to open the albums for people who follow @{site.instagram.handle}, and to close them again when someone unfollows. We don&rsquo;t sell it, show it to other visitors or use it for advertising. There are no advertising or tracking cookies: the few cookies here only remember that a device is unlocked, waiting for a code or signed in by the club&rsquo;s team.</p>
+          <p>Only to open the albums for people who follow @{site.instagram.handle}, and to close them again when someone unfollows. We don&rsquo;t sell it, show it to other visitors or use it for advertising. There are no advertising or tracking cookies: the few cookies here only remember that a device is unlocked, waiting for a code or signed in by the club&rsquo;s team, and which photos come up next.</p>
 
           <h2>How long we keep it</h2>
           <ul>

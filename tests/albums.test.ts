@@ -85,6 +85,24 @@ describe("looking after albums", () => {
     expect(await call("cover_source", { p_slug: "farewell" })).toBeNull();
   });
 
+  it("goes round the cover and the previews, and nothing else", async () => {
+    const turns = () => Promise.all([0, 1, 2, 3].map((n) => call("cover_turn", { p_slug: "farewell", p_turn: n })));
+    await save();
+    await store([file(1), file(2), file(3), file(4)]);
+    const [a, b, c] = (await album()).photos;
+    await mark(a!.id, "preview", true);
+    await mark(b!.id, "preview", true);
+    await publish(true);
+    expect(await turns()).toEqual([null, null, null, null]);
+    await mark(b!.id, "cover", true);
+    expect(await turns()).toEqual([file(2), file(1), file(2), file(1)]);
+    await mark(c!.id, "preview", true);
+    expect(await turns()).toEqual([file(2), file(1), file(3), file(2)]);
+    await publish(false);
+    expect(await turns()).toEqual([null, null, null, null]);
+    await expect(call("cover_turn", { p_slug: "farewell", p_turn: 0 }, "anon")).rejects.toThrow();
+  });
+
   it("does nothing for someone who isn't signed in to the team", async () => {
     await save();
     await store([file(1)]);

@@ -229,3 +229,21 @@ test("the connection check names the settings that are missing", async ({ page }
   await page.getByRole("button", { name: "Check the connection" }).click();
   await expect(page.getByText("The server is missing INSTAGRAM_ACCESS_TOKEN")).toBeVisible();
 });
+
+test("each refresh brings another photo to the front, and moving around the site doesn't", async ({ page }) => {
+  await fakePictures(page);
+  const order = () => page.locator(".roll img").evaluateAll((all) => all.map((img) => new URL((img as HTMLImageElement).src).pathname));
+  await page.goto("/events/celestia");
+  const before = await order();
+  expect(before).toHaveLength(3);
+  await expect.poll(() => page.evaluate(() => document.cookie)).toContain("turn=");
+  await page.reload();
+  const after = await order();
+  expect(after).toEqual([before[1], before[2], before[0]]);
+  const cookie = () => page.evaluate(() => /turn=\d+/.exec(document.cookie)?.[0]);
+  await expect.poll(cookie).toBeTruthy();
+  const held = await cookie();
+  await page.getByRole("link", { name: "All albums" }).first().click();
+  await expect(page).toHaveURL("/archive");
+  expect(await cookie()).toBe(held);
+});
