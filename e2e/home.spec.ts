@@ -28,7 +28,7 @@ test("loads without errors, sideways scroll or layout jumps", async ({ page }) =
   });
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-  for (const id of ["top", "latest", "years", "unlock"]) {
+  for (const id of ["top", "latest", "years", "darkroom", "unlock", "campus", "wall"]) {
     for (const p of [0, 0.5, 1]) {
       await scrollScene(page, id, p);
       await page.waitForTimeout(80);
@@ -39,16 +39,62 @@ test("loads without errors, sideways scroll or layout jumps", async ({ page }) =
   expect(problems).toEqual([]);
 });
 
-test("the chosen frame ends exactly full screen", async ({ page }) => {
+test("scrolling brings each of the crew to the front", async ({ page }) => {
   await page.goto("/");
-  await scrollScene(page, "top", 0.7);
-  await expect
-    .poll(async () => {
-      const box = await page.locator(".sheet-chosen").boundingBox();
-      const stage = await page.locator(".sheet-stage").boundingBox();
-      return box && stage && Math.max(Math.abs(box.x), Math.abs(box.y - stage.y), Math.abs(box.width - stage.width), Math.abs(box.height - stage.height));
-    })
-    .toBeLessThan(1.5);
+  for (const [p, line] of [[0.05, "Every fest."], [0.35, "Every frame."], [0.6, "Every shout."], [0.95, "Every bright idea."]] as const) {
+    await scrollScene(page, "top", p);
+    await expect(page.locator(".hero-line")).toHaveText(line);
+  }
+});
+
+test("the cord develops the prints and the sun brings the night", async ({ page }) => {
+  await page.goto("/");
+  await scrollScene(page, "darkroom", 0);
+  const cord = page.locator(".cord");
+  await cord.focus();
+  await page.keyboard.press("Enter");
+  await expect(cord).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator(".torch")).toHaveCSS("opacity", "0");
+  const sky = page.getByRole("button", { name: "Night" });
+  await sky.focus();
+  await page.keyboard.press("Enter");
+  await expect(page.locator("#campus")).toHaveAttribute("data-night", "true");
+});
+
+test("Snap takes a photo and can be sent away", async ({ page }) => {
+  await page.goto("/");
+  await scrollScene(page, "years", 0);
+  await page.getByRole("button", { name: "Ask Snap to take a photo" }).click();
+  await expect(page.locator(".companion-shot")).toBeVisible();
+  await page.getByRole("button", { name: "Hide Snap" }).click({ force: true });
+  await expect(page.locator(".companion")).toHaveCount(0);
+});
+
+test("the wall takes ink and wipes clean", async ({ page, isMobile }) => {
+  test.skip(isMobile, "Playwright's mouse stands in for a desktop pointer");
+  await page.goto("/");
+  const wall = page.getByRole("img", { name: "Wall to draw on" });
+  await wall.scrollIntoViewIfNeeded();
+  const inked = () => wall.evaluate((el: HTMLCanvasElement) => el.getContext("2d")!.getImageData(0, 0, el.width, el.height).data.some((v, i) => i % 4 === 3 && v > 0));
+  const box = (await wall.boundingBox())!;
+  await page.mouse.move(box.x + 60, box.y + 80);
+  await page.mouse.down();
+  await page.mouse.move(box.x + 260, box.y + 140, { steps: 5 });
+  await page.mouse.up();
+  expect(await inked()).toBe(true);
+  await page.getByRole("button", { name: "Wipe" }).click();
+  expect(await inked()).toBe(false);
+});
+
+test("without WebGL the crew still shows, as pictures", async ({ page }) => {
+  await page.addInitScript(() => {
+    const real = HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, kind: string, ...rest: unknown[]) {
+      return kind.startsWith("webgl") ? null : Reflect.apply(real, this, [kind, ...rest]);
+    } as typeof real;
+  });
+  await page.goto("/");
+  await expect(page.locator(".hero-flat img")).toHaveCount(4);
 });
 
 test("the film ends with its last frame in view", async ({ page }) => {
@@ -102,7 +148,7 @@ for (const [width, height] of [[360, 640], [844, 390]] as const) {
     await scrollScene(page, "unlock", 0);
     const { stage, screen } = await page.locator(".unlock-stage").evaluate((el) => ({
       stage: el.getBoundingClientRect().height,
-      screen: getComputedStyle(el).position === "sticky" ? innerHeight : Infinity,
+      screen: getComputedStyle(el.parentElement!).position === "sticky" ? innerHeight : Infinity,
     }));
     expect(stage).toBeLessThanOrEqual(screen);
   });
@@ -113,7 +159,7 @@ test("the first Tab offers a way past the opening", async ({ page }) => {
   await page.keyboard.press("Tab");
   await expect(page.getByRole("link", { name: "Skip to the albums" })).toBeFocused();
   await page.keyboard.press("Enter");
-  await expect(page.getByRole("heading", { name: "Fresh out of the camera" })).toBeInViewport();
+  await expect(page.getByRole("heading", { name: "Fresh out of the camera." })).toBeInViewport();
 });
 
 test.describe("less motion", () => {
@@ -121,12 +167,12 @@ test.describe("less motion", () => {
 
   test("nothing is held or animated, and everything can still be reached", async ({ page }) => {
     await page.goto("/");
-    const held = await page.locator(".sheet-stage, .film-stage, .unlock-stage").evaluateAll((els) => els.map((e) => getComputedStyle(e).position));
-    expect(held).toEqual(["relative", "relative", "relative"]);
-    // Scroll-linked values still run, but the stylesheet overrides them.
-    const playing = await page.evaluate(() => document.getAnimations().filter((a) => a.timeline === document.timeline).length);
+    const held = await page.locator(".film-stage, .unlock-hold").evaluateAll((els) => els.map((e) => getComputedStyle(e).position));
+    expect(held).toEqual(["relative", "relative"]);
+    const hero = await page.locator("#top").evaluate((e) => e.getBoundingClientRect().height - innerHeight);
+    expect(hero).toBeLessThanOrEqual(1);
+    const playing = await page.evaluate(() => document.getAnimations().filter((a) => a instanceof CSSAnimation).length);
     expect(playing).toBe(0);
-    await expect(page.locator(".sheet-wall")).toHaveCSS("opacity", "1");
 
     await scrollScene(page, "latest", 0.5);
     await page.locator(".film-window").evaluate((el) => (el.scrollLeft = el.scrollWidth));
@@ -141,4 +187,9 @@ test("a missing page says so and leads home", async ({ page }) => {
   expect(response?.status()).toBe(404);
   await page.getByRole("link", { name: "Back to Byte Vault" }).click();
   await expect(page).toHaveURL("/");
+});
+
+test("an album without a cover has no public picture", async ({ request }) => {
+  for (const path of ["/covers/innovex?w=640", "/covers/nothing?w=640", "/covers/innovex?w=99999", "/covers/innovex"])
+    expect((await request.get(path)).status()).toBe(404);
 });

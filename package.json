@@ -14,14 +14,14 @@
     "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run",
     "e2e": "playwright test",
-    "samples": "python3 scripts/make-sample-frames.py",
-    "lettering": "python3 scripts/make-lettering.py"
+    "samples": "node scripts/make-samples.mjs"
   },
   "dependencies": {
     "motion": "^15.0.3",
     "next": "^16.5.3",
     "react": "^19.3.1",
-    "react-dom": "^19.3.1"
+    "react-dom": "^19.3.1",
+    "three": "^0.188.0"
   },
   "devDependencies": {
     "@playwright/test": "^1.63.0",
@@ -29,6 +29,8 @@
     "@types/node": "^22.20.8",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
+    "@types/three": "^0.188.0",
+    "esbuild": "^0.28.2",
     "eslint": "^9.39.5",
     "eslint-config-next": "^16.5.3",
     "tailwindcss": "^4.3.5",

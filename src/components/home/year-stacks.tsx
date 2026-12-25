@@ -2,12 +2,15 @@
 
 import { motion } from "motion/react";
 import { useRef, useState } from "react";
-import { Doodle } from "@/components/doodles/doodle";
-import { Frame } from "@/components/site/frame";
+import { Scatter, type Mark } from "@/components/doodles/scatter";
+import { Title } from "@/components/motion/title";
+import { Edge } from "@/components/site/edge";
+import { Cover } from "@/components/site/cover";
 import { shelves } from "@/content/home";
 import { settle, thrown } from "@/lib/motion";
 
 const lean = [-5, 3, -2, 6];
+const marks: Mark[] = [["camera", 85, 7, 6.4, "purple", 9], ["star", 73, 15, 3.4, "red", -12], ["spiral", 2, 52, 4, "red"], ["spark", 95, 56, 3.8, "purple"], ["smile", 4, 88, 4, "purple", -10]];
 
 export function YearStacks() {
   const [open, setOpen] = useState<string | null>(null);
@@ -16,13 +19,10 @@ export function YearStacks() {
 
   return (
     <section id="years" className="years" aria-labelledby="years-title">
+      <Edge paper="var(--paper-years)" />
+      <Scatter marks={marks} />
       <div className="wrap">
-        <div className="years-head">
-          <h2 id="years-title" className="title">
-            Pick a year, spread it out
-          </h2>
-          <Doodle name="camera" weight={3} className="years-camera" />
-        </div>
+        <Title id="years-title" mark="year," draw="ring">Pick a year, spread it out.</Title>
 
         <div className="years-tabs" role="group" aria-label="Academic years">
           {shelves.map((s) => (
@@ -38,7 +38,7 @@ export function YearStacks() {
           ))}
         </div>
 
-        <div ref={table} id="years-table" className="years-table" data-open={open ? "" : undefined}>
+        <div ref={table} id="years-table" className="years-table" data-play data-open={open ? "" : undefined}>
           {shelves.map((s, column) =>
             s.albums.map((album, i) => {
               const isOpen = open === s.id;
@@ -69,7 +69,7 @@ export function YearStacks() {
                       onClick={() => !isOpen && setOpen(s.id)}
                     >
                       {isOpen && i === 0 && <span className="tape" aria-hidden="true" />}
-                      <Frame frame={album.frame} sizes="(max-width: 760px) 46vw, 25vw" />
+                      <Cover album={album} sizes="(max-width: 760px) 46vw, 25vw" />
                       <figcaption className="hand" aria-hidden={!isOpen}>
                         {isOpen ? album.title : i === 3 ? s.label : ""}
                       </figcaption>
