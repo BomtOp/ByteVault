@@ -44,3 +44,17 @@ export async function leave() {
   if (token) await db("end_session", { p_token_hash: hashToken(token) });
   await dropCookie("vault");
 }
+
+/** Deletes what the site knows about the person using this device, on every device. */
+export async function forgetMe(): Promise<boolean> {
+  try {
+    const token = databaseReady() && (await sessionToken());
+    if (!token || !(await db<boolean>("forget_me", { p_token_hash: hashToken(token) }))) return false;
+    await dropCookie("vault");
+    await dropCookie("ticket");
+    return true;
+  } catch (error) {
+    console.error("Could not delete a visitor", error);
+    return false;
+  }
+}

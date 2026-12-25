@@ -27,7 +27,7 @@ async function decide(browser: Browser, code: string, button: "Approve" | "They 
   await page.getByLabel("Instagram username").fill(username);
   if (button === "Approve") await page.getByLabel("I found them").check();
   await page.getByRole("button", { name: button }).click();
-  await expect(page.getByRole("status")).toContainText(`@${username}`);
+  await expect(page.locator("form", { hasText: "Code from the message" }).getByRole("status")).toContainText(`@${username}`);
   await context.close();
 }
 
@@ -184,4 +184,39 @@ test("Meta's address says it isn't set up when its settings are missing", async 
 test("odd photo addresses find nothing", async ({ request }) => {
   for (const path of ["/photos/1?w=640", "/photos/00000000-0000-4000-8000-000000000000?w=640", "/photos/00000000-0000-4000-8000-000000000000", "/events/nothing"])
     expect((await request.get(path)).status()).toBe(404);
+});
+
+test("a follower can read what is kept and delete it", async ({ page, browser }, info) => {
+  await page.goto("/privacy");
+  await expect(page.getByRole("heading", { level: 1, name: "Privacy" })).toBeVisible();
+  expect(await sideways(page)).toBeLessThanOrEqual(0);
+  await page.goto("/privacy/delete");
+  await expect(page.getByText("This device isn\u2019t unlocked")).toBeVisible();
+
+  const username = `leaver_${info.project.name}_${info.retry}`;
+  await page.goto("/unlock");
+  await page.getByRole("button", { name: "Get my code" }).click();
+  await decide(browser, (await page.locator(".ticket strong").textContent())!, "Approve", username);
+  await expect(page.getByRole("heading", { level: 1, name: /in!/ })).toBeVisible({ timeout: 20_000 });
+
+  await page.goto("/privacy/delete");
+  await page.getByRole("button", { name: "Delete my details" }).click();
+  await page.getByRole("button", { name: "Yes, delete everything" }).click();
+  await expect(page.getByRole("status")).toContainText("Nothing about you is left here");
+  await page.goto("/unlock");
+  await expect(page.getByRole("button", { name: "Get my code" })).toBeVisible();
+});
+
+test("an admin can delete someone who asked", async ({ page }) => {
+  await signIn(page, "admin");
+  await page.getByLabel("Their username").fill("never_seen");
+  await page.getByLabel("They asked for this").check();
+  await page.getByRole("button", { name: "Delete their details" }).click();
+  await expect(page.getByText("holds nothing about @never_seen")).toBeVisible();
+});
+
+test("the daily job is harmless to call", async ({ request }) => {
+  const answer = await request.get("/api/daily");
+  expect(answer.status()).toBe(200);
+  expect(await answer.text()).toBe("OK");
 });

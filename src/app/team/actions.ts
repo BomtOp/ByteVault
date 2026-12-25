@@ -68,3 +68,24 @@ export async function decide(_: Note, form: FormData): Promise<Note> {
     return { good: false, text: "That wasn\u2019t saved. Try again." };
   }
 }
+
+/** Deletes what the site knows about one person. The database checks that this is an admin. */
+export async function forget(_: Note, form: FormData): Promise<Note> {
+  const username = field(form, "username", 40).replace(/^@/, "").toLowerCase();
+  if (!/^[a-z0-9._]{1,30}$/.test(username)) return { good: false, text: "Type the Instagram username exactly as the message shows it." };
+  if (!form.get("sure")) return { good: false, text: "Make sure the request came from that account, then tick the box." };
+  const token = databaseReady() && (await readCookie("team"));
+  if (!token) return { good: false, text: "Your sign-in has ended. Sign in again." };
+  try {
+    const result = await db<"deleted" | "unknown" | "forbidden">("forget_person", { p_token_hash: hashToken(token), p_username: username });
+    const notes: Record<typeof result, Note> = {
+      deleted: { good: true, text: `Everything about @${username} is deleted.` },
+      unknown: { good: true, text: `The site holds nothing about @${username}.` },
+      forbidden: { good: false, text: "Only admins can do this." },
+    };
+    return notes[result];
+  } catch (error) {
+    console.error("Could not delete a person", error);
+    return { good: false, text: "Nothing was deleted. Try again." };
+  }
+}

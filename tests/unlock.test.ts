@@ -2,8 +2,9 @@ import { createHmac } from "node:crypto";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { claim, readSession, receive, startUnlock, unlockState } from "@/features/unlock/unlock";
 import type { Db } from "@/server/db";
-import { instagram, messagesIn, type Instagram, type Profile } from "@/server/instagram";
-import { findCode, hashShort, hashToken, newCode, signedByMeta } from "@/server/secrets";
+import { instagram, instagramIsPublic, messagesIn, type Instagram, type Profile } from "@/server/instagram";
+import { currentToken, renewToken } from "@/server/instagram-token";
+import { findCode, hashShort, hashToken, newCode, seal, signedByMeta, unseal } from "@/server/secrets";
 import { openDatabase } from "../scripts/local-db.mjs";
 
 process.env.UNLOCK_SECRET = "a-secret-that-is-only-for-tests-0000";
@@ -278,11 +279,115 @@ describe("messages from Meta", () => {
 });
 
 describe("asking Instagram", () => {
-  const ask = (answer: Response | Error) => instagram(vi.fn(async () => { if (answer instanceof Error) throw answer; return answer; }) as typeof fetch).profile("5");
+  const ask = (answer: Response | Error) => instagram(async () => "token", vi.fn(async () => { if (answer instanceof Error) throw answer; return answer; }) as typeof fetch).profile("5");
   it("takes only a clear yes or no", async () => {
     vi.spyOn(console, "error").mockImplementation(() => {});
     expect(await ask(Response.json({ username: "asha", is_user_follow_business: true }))).toEqual(follower);
     expect(await ask(Response.json({ username: "asha", is_user_follow_business: false }))).toEqual({ username: "asha", follows: false });
     for (const odd of [Response.json({ username: "asha" }), Response.json({ username: "asha", is_user_follow_business: "true" }), Response.json({}, { status: 500 }), new Error("offline")]) expect(await ask(odd)).toBeNull();
+  });
+});
+
+describe("Instagram's access token", () => {
+  const answer = (token: string) => vi.fn(async () => Response.json({ access_token: token, expires_in: 5184000 })) as unknown as typeof fetch;
+  beforeEach(() => pg.exec("truncate archive.instagram_token"));
+
+  it("is renewed weekly and never stored as written", async () => {
+    expect(await currentToken(db, "first")).toBe("first");
+    expect(await renewToken(db, answer("second"), "first")).toBe("renewed");
+    expect(await currentToken(db, "first")).toBe("second");
+    const { rows } = await pg.query("select * from archive.instagram_token");
+    expect(JSON.stringify(rows)).not.toMatch(/first|second/);
+    const get = answer("third");
+    expect(await renewToken(db, get, "first")).toBe("not due");
+    expect(get).not.toHaveBeenCalled();
+    await pg.exec("update archive.instagram_token set tried_at = now() - interval '8 days', renewed_at = now() - interval '8 days'");
+    expect(await renewToken(db, get, "first")).toBe("renewed");
+    expect(String(vi.mocked(get).mock.calls[0]![0])).toContain("access_token=second");
+    expect(await currentToken(db, "first")).toBe("third");
+  });
+
+  it("keeps the old one when Instagram refuses, and tries again the next day only", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    const no = vi.fn(async () => new Response("", { status: 400 })) as unknown as typeof fetch;
+    expect(await renewToken(db, no, "first")).toBe("failed");
+    expect(await currentToken(db, "first")).toBe("first");
+    expect(await renewToken(db, no, "first")).toBe("not due");
+    await pg.exec("update archive.instagram_token set tried_at = now() - interval '21 hours'");
+    expect(await renewToken(db, answer("second"), "first")).toBe("renewed");
+  });
+
+  it("starts afresh when a new one is put in the settings", async () => {
+    await renewToken(db, answer("second"), "first");
+    expect(await currentToken(db, "new")).toBe("new");
+    expect(await renewToken(db, answer("newer"), "new")).toBe("renewed");
+    expect(await currentToken(db, "new")).toBe("newer");
+  });
+
+  it("falls back to the settings when the database can't say", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    expect(await currentToken(async () => { throw new Error("down"); }, "first")).toBe("first");
+  });
+
+  it("can't be read with a changed seal", () => {
+    const sealed = seal("secret");
+    expect(unseal(sealed)).toBe("secret");
+    expect(unseal((sealed[0] === "A" ? "B" : "A") + sealed.slice(1))).toBeNull();
+    expect(unseal("")).toBeNull();
+  });
+});
+
+describe("opening automatic checks to everyone", () => {
+  it("takes all four settings and a clear yes", () => {
+    const names = ["INSTAGRAM_ACCESS_TOKEN", "INSTAGRAM_ACCOUNT_ID", "INSTAGRAM_APP_SECRET", "INSTAGRAM_VERIFY_TOKEN"];
+    try {
+      vi.stubEnv("INSTAGRAM_PUBLIC", "yes");
+      expect(instagramIsPublic()).toBe(false);
+      for (const n of names) vi.stubEnv(n, "x");
+      expect(instagramIsPublic()).toBe(true);
+      vi.stubEnv("INSTAGRAM_PUBLIC", "");
+      expect(instagramIsPublic()).toBe(false);
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  });
+});
+
+describe("deleting someone's details", () => {
+  const left = async () => (await pg.query<{ all: string }>("select concat((select json_agg(v)::text from archive.viewers v), (select json_agg(a)::text from archive.audit a), (select count(*) from archive.sessions)) as all")).rows[0]!.all;
+  beforeEach(async () => {
+    await pg.exec("insert into archive.team values ('00000000-0000-4000-8000-000000000001','A','admin'), ('00000000-0000-4000-8000-000000000002','M','member')");
+    for (const [n, name] of [[1, "admin"], [2, "member"]] as const) await call("start_team_session", { p_user: `00000000-0000-4000-8000-00000000000${n}`, p_token_hash: hashToken(name) });
+    await pg.exec(`insert into archive.audit (action, detail) values ('unlock approved', '{"username":"Asha"}')`);
+  });
+
+  it("works from any unlocked device, and takes the name out of the log", async () => {
+    const [one, two] = [await unlock(), await unlock()];
+    expect(await call("forget_me", { p_token_hash: hashToken("stranger") })).toBe(false);
+    expect(await call("forget_me", { p_token_hash: hashToken(one) })).toBe(true);
+    expect(await readSession(db, ig, two)).toBeNull();
+    expect(await left()).not.toMatch(/asha/i);
+  });
+
+  it("can be done by an admin, not by a member", async () => {
+    const token = await unlock();
+    const forget = (who: string, name = "asha") => call("forget_person", { p_token_hash: hashToken(who), p_username: name });
+    expect(await forget("member")).toBe("forbidden");
+    expect(await readSession(db, ig, token)).not.toBeNull();
+    expect(await forget("admin", "nobody")).toBe("unknown");
+    expect(await forget("admin")).toBe("deleted");
+    expect(await readSession(db, ig, token)).toBeNull();
+    expect(await left()).not.toMatch(/asha/i);
+  });
+
+  it("happens by itself when it is old, and spares people with access", async () => {
+    await unlock();
+    await pg.exec("update archive.viewers set checked_at = now() - interval '91 days'");
+    await call("tidy_up");
+    expect(await left()).toMatch(/"username":"asha"/);
+    await pg.exec("update archive.sessions set expires_at = now(); update archive.unlocks set expires_at = now() - interval '3 days'; update archive.audit set at = now() - interval '2 years'");
+    await call("tidy_up");
+    expect(await left()).not.toMatch(/asha/i);
+    expect((await pg.query("select 1 from archive.unlocks")).rows).toEqual([]);
   });
 });

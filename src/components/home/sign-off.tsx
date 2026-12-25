@@ -1,6 +1,7 @@
 "use client";
 
 import { motion } from "motion/react";
+import Link from "next/link";
 import { useEffect, useRef, useState, type PointerEvent } from "react";
 import { Doodle } from "@/components/doodles/doodle";
 import { Title } from "@/components/motion/title";
@@ -147,6 +148,8 @@ export function SignOff() {
           {site.club}, the CSE media club
           <br />
           {site.college}, {site.city}
+          <br />
+          <Link href="/privacy">Privacy</Link>
         </p>
         <p>The drawn scenes on this page hold the place until the club adds its photographs.</p>
         <a href={site.instagram.url} target="_blank" rel="noreferrer" className="button">
