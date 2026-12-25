@@ -52,6 +52,26 @@ export const shelves: [Shelf, Shelf, Shelf] = [
   },
 ];
 
+/** The two older groups in the club's own list, in its order. */
+export const glimpses: Album[] = [
+  { id: "techcrunch-3-0", title: "TechCrunch 3.0" },
+  { id: "academic-excellence", title: "Academic Excellence" },
+  { id: "innovex", title: "Innovex" },
+  { id: "byte-club-inaugural", title: "Byte Club Inaugural" },
+  { id: "iic-30-march", title: "IIC, 30 March" },
+  { id: "iic-24", title: "IIC, the 24th" },
+  { id: "iic-15-october-2025", title: "IIC, 15 October" },
+  { id: "iic-12-march", title: "IIC, 12 March" },
+  { id: "iic-7-march", title: "IIC, 7 March" },
+  { id: "celestia-bottle-distribution", title: "Celestia, the bottles" },
+  { id: "celestia-2025-dignitaries", title: "Celestia, the faculty" },
+  { id: "celestia", title: "Celestia" },
+  { id: "iic-16-march", title: "IIC, 16 March" },
+  { id: "arambh-avishkar-day-3", title: "Arambh Avishkar, day 3" },
+  { id: "arambh-avishkar-day-2", title: "Arambh Avishkar, day 2" },
+  { id: "arambh-avishkar-final-day", title: "Arambh Avishkar, finale" },
+];
+
 export const unlockSteps = [
   { title: "Follow Byte Club", body: "Open the club's Instagram and follow it. That's the only membership there is." },
   { title: "Send your code", body: "Byte Vault gives you a one-time code. Send it to the club as a message." },
