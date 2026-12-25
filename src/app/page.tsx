@@ -14,9 +14,6 @@ import { Nav } from "@/components/site/nav";
 import { getAlbums } from "@/features/gallery/repository";
 import { unlockMode } from "@/server/session";
 
-/** Covers are set on the server, so the page looks for changes every five minutes. */
-export const revalidate = 300;
-
 export default async function Home() {
   const [albums, mode] = await Promise.all([getAlbums(), unlockMode()]);
   return (

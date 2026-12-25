@@ -10,7 +10,7 @@ Working: the home page, the archive with search and filters, album pages with a 
 
 Not built yet: managing the team on the site, analytics, the about page, and a form for photo removal (people message the club instead). Downloads have no daily limit.
 
-Every picture of an event is one of the club's photographs. An album without a cover shows plain paper until the team picks one. The two logos in `public/brand` are the club's and department's own artwork.
+Every picture of an event is one of the club's photographs. An album without a cover shows plain paper until the team picks one. Each refresh moves every album on to its next picture: the cover, then its previews. So choose previews that would also do as a cover, wide rather than tall. The two logos in `public/brand` are the club's and department's own artwork.
 
 ## How unlocking works
 

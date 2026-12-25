@@ -20,7 +20,7 @@ export const dropCookie = async (name: Name) => (await cookies()).set(full(name)
 
 export const sessionToken = () => readCookie("vault");
 
-/** Kept for a minute, so the home page can stay ready-made: an uncached question would break its refresh. */
+/** Kept for a minute, so not every visit to the home page asks the database. */
 const hasAdmin = unstable_cache(() => db<boolean>("has_admin"), ["has-admin"], { revalidate: 60 });
 
 /** How codes get checked with the settings this server has. Nothing is ever approved without one of the two. */

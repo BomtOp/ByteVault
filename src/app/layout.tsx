@@ -1,6 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import { Bagel_Fat_One, Covered_By_Your_Grace, Figtree } from "next/font/google";
 import type { ReactNode } from "react";
+import { Turns } from "@/components/site/turn";
+import { currentTurn } from "@/server/turn";
 import "./globals.css";
 
 const sans = Figtree({ subsets: ["latin"], variable: "--font-figtree" });
@@ -17,10 +19,13 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = { themeColor: "#ffe3e6", colorScheme: "light" };
 
-export default function RootLayout({ children }: { children: ReactNode }) {
+export default async function RootLayout({ children }: { children: ReactNode }) {
+  const turn = await currentTurn();
   return (
     <html lang="en" className={`${sans.variable} ${fat.variable} ${hand.variable}`} data-scroll-behavior="smooth">
-      <body>{children}</body>
+      <body>
+        <Turns turn={turn}>{children}</Turns>
+      </body>
     </html>
   );
 }
