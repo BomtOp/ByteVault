@@ -134,6 +134,48 @@ test("the team page keeps out strangers and members can't approve", async ({ pag
   await expect(page.getByRole("button", { name: "Approve" })).toHaveCount(0);
 });
 
+test("the team looks after albums, and nobody else can", async ({ page, browser }, info) => {
+  await fakePictures(page);
+  await page.goto("/team/albums");
+  await expect(page).toHaveURL("/team");
+  await signIn(page, "member");
+  await page.getByRole("link", { name: "Albums" }).last().click();
+  await page.getByRole("link", { name: /^Farewell/ }).click();
+  await expect(page.getByText("Hidden from visitors.")).toBeVisible();
+  await expect(page.locator(".desk-photos li")).toHaveCount(60);
+  const picture = (await page.locator(".desk-photos img").first().getAttribute("src"))!;
+
+  const stranger = await browser.newContext();
+  expect((await stranger.request.get(new URL(picture, page.url()).href)).status()).toBe(404);
+  expect((await stranger.request.get(new URL("/events/farewell", page.url()).href)).status()).toBe(404);
+  await stranger.close();
+
+  // Each browser uses its own photo, because they share the database.
+  const preview = page.getByRole("button", { name: info.project.name === "phone" ? "Preview, photo 1" : "Preview, photo 2", exact: true });
+  await preview.click();
+  await expect(page.getByText("Everyone can see that photo now.")).toBeVisible();
+  await expect(preview).toHaveAttribute("aria-pressed", "true");
+  await page.getByRole("link", { name: "Later" }).click();
+  await expect(page.locator(".desk-photos li")).toHaveCount(10);
+  expect(await sideways(page)).toBe(0);
+
+  await page.goto("/team/albums");
+  await page.getByLabel("New album").fill(`Sports day ${info.project.name}`);
+  await page.getByRole("button", { name: "Add" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Sports day" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Publish" })).toBeDisabled();
+  await page.getByLabel("Description").fill("Races on the main ground.");
+  await page.getByLabel("Academic year").fill("2026-28");
+  await page.getByRole("button", { name: "Save details" }).click();
+  await expect(page.getByText("Write the academic year like 2026-27.")).toBeVisible();
+  await page.getByLabel("Academic year").fill("2026-27");
+  await page.getByRole("button", { name: "Save details" }).click();
+  await expect(page.getByText("Saved.")).toBeVisible();
+  await page.reload();
+  await expect(page.getByLabel("Academic year")).toHaveValue("2026-27");
+  await expect(page.getByLabel("Description")).toHaveValue("Races on the main ground.");
+});
+
 test("Meta's address says it isn't set up when its settings are missing", async ({ request }) => {
   expect((await request.get("/api/instagram?hub.mode=subscribe&hub.verify_token=&hub.challenge=1")).status()).toBe(503);
   expect((await request.post("/api/instagram", { data: { object: "instagram" } })).status()).toBe(503);

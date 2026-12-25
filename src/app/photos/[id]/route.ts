@@ -18,7 +18,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
     headers: {
       "Content-Type": picture.headers.get("content-type")!,
       // Locked photos are never kept by a shared cache, or shown from this browser's own after access ends.
-      "Cache-Control": source.preview ? "public, max-age=3600, s-maxage=86400" : "private, no-store",
+      "Cache-Control": source.preview ? "public, max-age=300, s-maxage=3300" : "private, no-store",
       ...(save && { "Content-Disposition": `attachment; filename="byte-vault-${id.slice(0, 8)}.jpg"` }),
     },
   });

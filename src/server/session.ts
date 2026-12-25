@@ -1,4 +1,5 @@
 import "server-only";
+import { unstable_cache } from "next/cache";
 import { cookies } from "next/headers";
 import { cache } from "react";
 import { readSession, type Mode } from "@/features/unlock/unlock";
@@ -18,11 +19,14 @@ export const dropCookie = async (name: Name) => (await cookies()).set(full(name)
 
 export const sessionToken = () => readCookie("vault");
 
+/** Kept for a minute, so the home page can stay ready-made: an uncached question would break its refresh. */
+const hasAdmin = unstable_cache(() => db<boolean>("has_admin"), ["has-admin"], { revalidate: 60 });
+
 /** How codes get checked with the settings this server has. Nothing is ever approved without one of the two. */
 export const unlockMode = cache(async (): Promise<Mode> => {
   if (!databaseReady() || (process.env.UNLOCK_SECRET?.length ?? 0) < 32) return "off";
   if (!missingInstagramSettings().length) return "instagram";
-  return (await db<boolean>("has_admin")) ? "admin" : "off";
+  return (await hasAdmin()) ? "admin" : "off";
 });
 
 export const currentInstagram = () => (missingInstagramSettings().length ? null : instagram());

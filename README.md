@@ -8,7 +8,7 @@ Create. Communicate.
 
 Working: the home page, the archive with search and filters, album pages with a photo viewer, unlocking for Instagram followers, and a team page for approving codes by hand.
 
-Not built yet: managing albums and the team on the site, reading closed Google Drive folders with a service account, analytics, and the privacy, about and photo removal pages. Downloads have no daily limit.
+Not built yet: managing the team on the site, analytics, and the privacy, about and photo removal pages. Downloads have no daily limit.
 
 An album shows a photograph once it has a cover. Until then it shows a drawn scene. The two logos in `public/brand` are the club's and department's own artwork.
 
@@ -21,7 +21,7 @@ An album shows a photograph once it has a cover. Until then it shows a drawn sce
 
 With neither route set up, the site says that unlocking isn't open. Nothing is ever approved by default.
 
-**Folders that are open to anyone with the link can still be opened by anyone who has it.** The site never shows a Drive link, but the lock only means something once the folders are closed.
+**Folders that are open to anyone with the link can still be opened by anyone who has it.** The site never shows a Drive link, but the lock only means something once the folders are closed. That needs the service account below: with it set, an album whose folder is still open can't be published.
 
 ## Run it
 
@@ -37,9 +37,11 @@ npm run db:local   # optional: a throwaway database with made-up albums; it prin
 
 All settings are server-side. Names and notes are in `.env.example`.
 
-1. **Database.** Run the files in `supabase/migrations` on a Supabase project. Add albums to `archive.albums`, then run `supabase/import.sql` to read their photo lists.
+1. **Database.** Run the files in `supabase/migrations` on a Supabase project. `supabase/import.sql` is only for loading many albums by hand from open folders.
 2. **Team.** Create each person in Supabase under Authentication, then add their id, name and role to `archive.team`. The site offers approval by hand once there is an admin.
-3. **Instagram.** Connect the club's professional account to a Meta app with Instagram login, and set the four `INSTAGRAM_` values. Point the app's webhook at `/api/instagram` and subscribe to `messages`. Test with an account that has no role on the app: Meta may ask for App Review before it delivers messages from the public.
+3. **Google Drive.** In a Google Cloud project, turn on the Drive API, make a service account and create a JSON key for it. Set the whole key as `GOOGLE_SERVICE_ACCOUNT`, share each album folder with the account's email as a viewer, then set the folder's general access to Restricted.
+4. **Albums.** At `/team/albums`, add an album, paste its folder link, read the photos, pick a cover and publish. Read the photos again whenever some are added.
+5. **Instagram.** Connect the club's professional account to a Meta app with Instagram login, and set the four `INSTAGRAM_` values. Point the app's webhook at `/api/instagram` and subscribe to `messages`. Test with an account that has no role on the app: Meta may ask for App Review before it delivers messages from the public.
 
 ## Check it
 
