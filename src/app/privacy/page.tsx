@@ -2,11 +2,11 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { PageFoot } from "@/components/site/page-foot";
 import { PageNav } from "@/components/site/page-nav";
+import { InstagramLink } from "@/components/site/instagram-link";
 import { site } from "@/content/site";
 
 export const metadata: Metadata = { title: "Privacy | Byte Vault", description: "What Byte Vault keeps about you, for how long, and how to have it deleted." };
 
-const chat = `https://ig.me/m/${site.instagram.handle}`;
 
 export default function PrivacyPage() {
   return (
@@ -41,7 +41,7 @@ export default function PrivacyPage() {
           <p>The club&rsquo;s admins, and the companies that run the site for us: Vercel serves the pages, Supabase stores the details, Google Drive stores the photographs, and Meta runs Instagram.</p>
 
           <h2>Photographs of you</h2>
-          <p>If you are in a photograph and want it taken down, <a href={chat} target="_blank" rel="noreferrer">message the club on Instagram</a> with the album&rsquo;s name and which photograph it is.</p>
+          <p>If you are in a photograph and want it taken down, <InstagramLink to="chat">message the club on Instagram</InstagramLink> with the album&rsquo;s name and which photograph it is.</p>
 
           <h2>Have your details deleted</h2>
           <p>You can do it yourself, or ask us. <Link href="/privacy/delete">How to delete your details</Link>.</p>

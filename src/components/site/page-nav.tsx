@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { InstagramLink } from "@/components/site/instagram-link";
 import { site } from "@/content/site";
 
 const links = [["/archive", "Albums"], ["/unlock", "Unlock"]] as const;
@@ -21,7 +22,7 @@ export function PageNav() {
             </Link>
           ))}
         </nav>
-        <a href={site.instagram.url} target="_blank" rel="noreferrer" className="button small nav-insta">Instagram</a>
+        <InstagramLink to="profile" className="button small nav-insta">Instagram</InstagramLink>
       </div>
     </header>
   );

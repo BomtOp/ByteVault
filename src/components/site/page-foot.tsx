@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { InstagramLink } from "@/components/site/instagram-link";
 import { site } from "@/content/site";
 import { Edge } from "./edge";
 
@@ -14,7 +15,7 @@ export function PageFoot() {
           <br />
           <Link href="/privacy">Privacy</Link>
         </p>
-        <a href={site.instagram.url} target="_blank" rel="noreferrer" className="button">@{site.instagram.handle}</a>
+        <InstagramLink to="profile" className="button">@{site.instagram.handle}</InstagramLink>
       </div>
     </footer>
   );

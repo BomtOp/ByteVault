@@ -1,4 +1,4 @@
-import { expect, test, type Browser, type Page } from "@playwright/test";
+import { devices, expect, test, type Browser, type Page } from "@playwright/test";
 
 /** One picture for every photo, so nothing is fetched from Drive. Whether a photo is allowed is asked of the real server. */
 async function fakePictures(page: Page) {
@@ -69,6 +69,22 @@ test("an album opens with its previews only, and they can be paged through", asy
   await expect(viewer).toHaveCount(0);
   expect(await sideways(page)).toBe(0);
 });
+
+for (const [name, start] of [["Pixel 7", "intent://ig.me/m/byteclubcse#Intent;"], ["iPhone 15", "instagram://user?username=byteclubcse"], ["Desktop Chrome", "https://ig.me/m/byteclubcse"]] as const)
+  test(`the code page opens Instagram the right way on ${name}`, async ({ browser, baseURL }) => {
+    const { userAgent, viewport, deviceScaleFactor, isMobile, hasTouch } = devices[name]!;
+    const page = await browser.newPage({ baseURL, userAgent, viewport, deviceScaleFactor, isMobile, hasTouch });
+    await page.goto("/unlock");
+    await page.getByRole("button", { name: "Get my code" }).click();
+    const button = page.locator(".ticket-actions a");
+    expect((await button.getAttribute("href"))!.startsWith(start)).toBe(true);
+    // An app address in a new tab would leave an empty one behind.
+    expect(await button.getAttribute("target")).toBe(start.startsWith("https") ? "_blank" : null);
+    await expect(page.getByRole("link", { name: "Use the website" })).toHaveCount(name === "iPhone 15" ? 1 : 0);
+    expect(await sideways(page)).toBe(0);
+    if (process.env.SHOTS) await page.waitForTimeout(1200).then(() => page.locator(".ticket").screenshot({ path: `${process.env.SHOTS}/${name.split(" ")[0]}.png` }));
+    await page.close();
+  });
 
 test("a long album arrives in pages", async ({ page, browser }) => {
   await fakePictures(page);
