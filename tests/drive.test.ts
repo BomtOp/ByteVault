@@ -70,6 +70,16 @@ describe("the service account", () => {
     const { get } = google({ "https://drive.google.com/thumbnail": image });
     expect(await fetchPicture(file, 640, get, account)).not.toBeNull();
   });
+
+  it("tries once more when Drive is busy, and not when the photo is closed", async () => {
+    let tries = 0;
+    const busy = google({ "https://drive.google.com/thumbnail": () => (tries++ ? image() : new Response("", { status: 429 })) });
+    expect(await fetchPicture(file, 640, busy.get, null)).not.toBeNull();
+    expect(busy.asked).toHaveLength(2);
+    const closed = google({ "https://drive.google.com/thumbnail": () => new Response("Sign in", { headers: { "Content-Type": "text/html" } }) });
+    expect(await fetchPicture(file, 640, closed.get, null)).toBeNull();
+    expect(closed.asked).toHaveLength(1);
+  });
 });
 
 describe("reading a folder", () => {

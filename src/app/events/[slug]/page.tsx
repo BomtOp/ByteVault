@@ -72,7 +72,7 @@ export default async function EventPage({ params }: PageProps<"/events/[slug]">)
             <section id={total ? undefined : "photos"} className="dark event-locked" aria-labelledby="locked-title">
               <Edge paper="var(--color-night)" />
               <div className="wrap">
-                <div className="blanks" aria-hidden="true">{Array.from({ length: 5 }, (_, i) => <i key={i}><Doodle name={(["camera", "star", "mic", "heart", "bulb"] as const)[i]!} /></i>)}</div>
+                {!total && <div className="blanks" aria-hidden="true">{Array.from({ length: 5 }, (_, i) => <i key={i}><Doodle name={(["camera", "star", "mic", "heart", "bulb"] as const)[i]!} /></i>)}</div>}
                 <Title id="locked-title" mark="dark.">{locked ? `${locked.toLocaleString("en-IN")} ${total ? "more" : "photos"} in the dark.` : "More waits in the dark."}</Title>
                 <p className="lead">Full albums open for people who follow Byte Club on Instagram.</p>
                 {mode === "off" ? <p className="event-soon">Unlocking isn&rsquo;t open yet.</p> : <Link href={`/unlock?from=${album.slug}`} className="button">Unlock with Instagram</Link>}
