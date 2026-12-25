@@ -1,8 +1,9 @@
 import type { Db } from "./db";
+import { isInstagramLogin } from "./instagram";
 import { hashShort, seal, unseal } from "./secrets";
 
 /**
- * Instagram's access token runs out after 60 days. The one in the settings is
+ * An access token from Meta's "Instagram login" setup runs out after 60 days. The one in the settings is
  * renewed weekly, and the renewed one is kept in the database, encrypted.
  * https://developers.facebook.com/documentation/instagram-platform/instagram-api-with-instagram-login/business-login
  */
@@ -10,6 +11,7 @@ const seed = (first: string) => hashShort(`instagram-token:${first}`);
 
 /** The newest token there is. Falls back to the one in the settings, which is what the first weeks run on. */
 export async function currentToken(db: Db, first = process.env.INSTAGRAM_ACCESS_TOKEN!): Promise<string> {
+  if (!isInstagramLogin(first)) return first;
   try {
     const sealed = await db<string | null>("instagram_token", { p_seed: seed(first) });
     return (sealed && unseal(sealed)) || first;
@@ -21,6 +23,8 @@ export async function currentToken(db: Db, first = process.env.INSTAGRAM_ACCESS_
 
 /** Safe to call at any time: the database decides whether it is due. */
 export async function renewToken(db: Db, get: typeof fetch = fetch, first = process.env.INSTAGRAM_ACCESS_TOKEN!): Promise<"not due" | "renewed" | "failed"> {
+  // Unified login tokens last as long as the app's configuration says, and can't be renewed this way.
+  if (!isInstagramLogin(first)) return "not due";
   const token = await currentToken(db, first);
   if (!(await db<boolean>("claim_token_renewal", { p_seed: seed(first) }))) return "not due";
   try {

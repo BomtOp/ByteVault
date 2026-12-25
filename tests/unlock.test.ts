@@ -17,6 +17,7 @@ let replies: string[];
 const ig: Instagram = {
   profile: async (sender) => who[sender] ?? null,
   reply: async (_sender, text) => void replies.push(text),
+  connect: async () => ({ username: "club" }),
 };
 const follower = { username: "asha", follows: true };
 const later = (sql: string) => pg.exec(`update archive.unlocks set ${sql}`);
@@ -293,40 +294,40 @@ describe("Instagram's access token", () => {
   beforeEach(() => pg.exec("truncate archive.instagram_token"));
 
   it("is renewed weekly and never stored as written", async () => {
-    expect(await currentToken(db, "first")).toBe("first");
-    expect(await renewToken(db, answer("second"), "first")).toBe("renewed");
-    expect(await currentToken(db, "first")).toBe("second");
+    expect(await currentToken(db, "IG-first")).toBe("IG-first");
+    expect(await renewToken(db, answer("IG-second"), "IG-first")).toBe("renewed");
+    expect(await currentToken(db, "IG-first")).toBe("IG-second");
     const { rows } = await pg.query("select * from archive.instagram_token");
     expect(JSON.stringify(rows)).not.toMatch(/first|second/);
-    const get = answer("third");
-    expect(await renewToken(db, get, "first")).toBe("not due");
+    const get = answer("IG-third");
+    expect(await renewToken(db, get, "IG-first")).toBe("not due");
     expect(get).not.toHaveBeenCalled();
     await pg.exec("update archive.instagram_token set tried_at = now() - interval '8 days', renewed_at = now() - interval '8 days'");
-    expect(await renewToken(db, get, "first")).toBe("renewed");
-    expect(String(vi.mocked(get).mock.calls[0]![0])).toContain("access_token=second");
-    expect(await currentToken(db, "first")).toBe("third");
+    expect(await renewToken(db, get, "IG-first")).toBe("renewed");
+    expect(String(vi.mocked(get).mock.calls[0]![0])).toContain("access_token=IG-second");
+    expect(await currentToken(db, "IG-first")).toBe("IG-third");
   });
 
   it("keeps the old one when Instagram refuses, and tries again the next day only", async () => {
     vi.spyOn(console, "error").mockImplementation(() => {});
     const no = vi.fn(async () => new Response("", { status: 400 })) as unknown as typeof fetch;
-    expect(await renewToken(db, no, "first")).toBe("failed");
-    expect(await currentToken(db, "first")).toBe("first");
-    expect(await renewToken(db, no, "first")).toBe("not due");
+    expect(await renewToken(db, no, "IG-first")).toBe("failed");
+    expect(await currentToken(db, "IG-first")).toBe("IG-first");
+    expect(await renewToken(db, no, "IG-first")).toBe("not due");
     await pg.exec("update archive.instagram_token set tried_at = now() - interval '21 hours'");
-    expect(await renewToken(db, answer("second"), "first")).toBe("renewed");
+    expect(await renewToken(db, answer("IG-second"), "IG-first")).toBe("renewed");
   });
 
   it("starts afresh when a new one is put in the settings", async () => {
-    await renewToken(db, answer("second"), "first");
-    expect(await currentToken(db, "new")).toBe("new");
-    expect(await renewToken(db, answer("newer"), "new")).toBe("renewed");
-    expect(await currentToken(db, "new")).toBe("newer");
+    await renewToken(db, answer("IG-second"), "IG-first");
+    expect(await currentToken(db, "IG-new")).toBe("IG-new");
+    expect(await renewToken(db, answer("IG-newer"), "IG-new")).toBe("renewed");
+    expect(await currentToken(db, "IG-new")).toBe("IG-newer");
   });
 
   it("falls back to the settings when the database can't say", async () => {
     vi.spyOn(console, "error").mockImplementation(() => {});
-    expect(await currentToken(async () => { throw new Error("down"); }, "first")).toBe("first");
+    expect(await currentToken(async () => { throw new Error("down"); }, "IG-first")).toBe("IG-first");
   });
 
   it("can't be read with a changed seal", () => {
@@ -334,6 +335,13 @@ describe("Instagram's access token", () => {
     expect(unseal(sealed)).toBe("secret");
     expect(unseal((sealed[0] === "A" ? "B" : "A") + sealed.slice(1))).toBeNull();
     expect(unseal("")).toBeNull();
+  });
+
+  it("is left alone when it comes from Unified login", async () => {
+    const get = answer("x");
+    expect(await renewToken(db, get, "EAA-token")).toBe("not due");
+    expect(await currentToken(db, "EAA-token")).toBe("EAA-token");
+    expect(get).not.toHaveBeenCalled();
   });
 });
 
@@ -389,5 +397,25 @@ describe("deleting someone's details", () => {
     await call("tidy_up");
     expect(await left()).not.toMatch(/asha/i);
     expect((await pg.query("select 1 from archive.unlocks")).rows).toEqual([]);
+  });
+});
+
+describe("connecting the club's account", () => {
+  const connect = async (token: string, ...answers: Response[]) => {
+    vi.stubEnv("INSTAGRAM_ACCOUNT_ID", "17");
+    const get = vi.fn(async () => answers.shift()!);
+    const result = await instagram(async () => token, get as unknown as typeof fetch).connect();
+    vi.unstubAllEnvs();
+    return { result, asked: (get.mock.calls as unknown as [string][]).map(([url]) => url) };
+  };
+  it("asks the host that the token belongs to", async () => {
+    const yes = () => [Response.json({ username: "club" }), Response.json({ success: true })];
+    expect(await connect("EAA-x", ...yes())).toEqual({ result: { username: "club" }, asked: ["https://graph.facebook.com/v26.0/17?fields=username", "https://graph.facebook.com/v26.0/17/subscribed_apps?subscribed_fields=messages"] });
+    expect((await connect("IG-x", ...yes())).asked[0]).toContain("https://graph.instagram.com/");
+  });
+  it("says what Meta objected to, without the token", async () => {
+    const { result } = await connect("EAA-x", Response.json({ error: { message: "Invalid token", code: 190 } }, { status: 400 }));
+    expect(JSON.stringify(result)).toContain("Invalid token (code 190)");
+    expect(JSON.stringify(result)).not.toContain("EAA-x");
   });
 });

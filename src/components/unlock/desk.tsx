@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
-import { decide, forget, signIn } from "@/app/team/actions";
+import { checkInstagram, decide, forget, signIn } from "@/app/team/actions";
 import { Said } from "@/components/team/said";
 import { TeamNav } from "@/components/team/team-nav";
 import type { Mode } from "@/features/unlock/unlock";
@@ -28,6 +28,7 @@ const about: Record<Mode, string> = {
 
 export function Desk({ member, mode }: { member: TeamMember; mode: Mode }) {
   const [note, send, busy] = useActionState(decide, null);
+  const [link, check, checking] = useActionState(checkInstagram, null);
   const [gone, remove, removing] = useActionState(forget, null);
   return (
     <div className="desk">
@@ -47,6 +48,14 @@ export function Desk({ member, mode }: { member: TeamMember; mode: Mode }) {
         </form>
       ) : (
         <p>Only admins can approve codes.</p>
+      )}
+      {member.role === "admin" && (
+        <form action={check}>
+          <h2>Instagram connection</h2>
+          <p>Tries the club&rsquo;s keys and asks Meta to send new messages to this site.</p>
+          <button className="button is-plain" disabled={checking}>{checking ? "Asking Meta" : "Check the connection"}</button>
+          <Said note={link} />
+        </form>
       )}
       {member.role === "admin" && (
         <form action={remove}>
