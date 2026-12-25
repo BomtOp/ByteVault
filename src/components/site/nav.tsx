@@ -1,6 +1,7 @@
 "use client";
 
 import { motion, useScroll } from "motion/react";
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import { site } from "@/content/site";
 import { settle } from "@/lib/motion";
@@ -33,9 +34,9 @@ export function Nav() {
             </a>
           ))}
         </nav>
-        <a href={site.instagram.url} target="_blank" rel="noreferrer" className="button small nav-insta">
-          Instagram
-        </a>
+        <Link href="/archive" className="button small nav-insta">
+          Albums
+        </Link>
         <motion.span aria-hidden="true" className="nav-progress" style={{ scaleX: scrollYProgress }} />
       </div>
     </header>

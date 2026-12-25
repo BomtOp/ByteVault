@@ -1,6 +1,7 @@
 "use client";
 
 import { motion, useMotionValueEvent, useScroll } from "motion/react";
+import Link from "next/link";
 import { useRef, useState } from "react";
 import { Doodle } from "@/components/doodles/doodle";
 import { Scatter, type Mark } from "@/components/doodles/scatter";
@@ -15,7 +16,7 @@ const roll: Sample[] = ["01", "09", "03", "02", "07", "04", "05", "10"];
 
 const marks: Mark[] = [["heart", 46, 16, 4.4, "red", -12], ["plane", 56, 84, 5, "purple", 4], ["spark", 62, 34, 4.2, "red"], ["crown", 64, 62, 4.6, "purple", 12], ["squiggle", 3, 88, 4.4, "red"]];
 
-export function UnlockSteps() {
+export function UnlockSteps({ open }: { open: boolean }) {
   const scene = useRef<HTMLElement>(null);
   const [step, setStep] = useState(0);
   const { scrollYProgress } = useScroll({ target: scene, offset: ["start start", "end end"] });
@@ -37,7 +38,11 @@ export function UnlockSteps() {
               </li>
             ))}
           </ol>
-          <p className="unlock-note">Unlocking isn&rsquo;t open yet. This is how it will work.</p>
+          {open ? (
+            <Link href="/unlock" className="button unlock-go">Get my code</Link>
+          ) : (
+            <p className="unlock-note">Unlocking isn&rsquo;t open yet. This is how it will work.</p>
+          )}
         </div>
 
         <div className="phone" data-step={step} aria-hidden="true">
@@ -65,7 +70,7 @@ export function UnlockSteps() {
                 <span className="phone-avatar"><img src="/crew/snap.webp" width={400} height={500} alt="" loading="lazy" /></span>
                 <b>{site.club}</b>
                 <span>Send your code to say hello</span>
-                <p className="bubble mine">BV-7K4Q</p>
+                <p className="bubble mine">BV-7K4Q2M</p>
                 <p className="bubble">You&rsquo;re in. Go back to Byte Vault.</p>
               </div>
               <div className="phone-page phone-roll">

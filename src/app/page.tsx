@@ -11,12 +11,14 @@ import { Companion } from "@/components/play/companion";
 import { Sparks } from "@/components/play/sparks";
 import { Covers } from "@/components/site/cover";
 import { Nav } from "@/components/site/nav";
-import { covers } from "@/server/covers";
+import { getAlbums } from "@/features/gallery/repository";
+import { unlockMode } from "@/server/session";
 
 /** Covers are set on the server, so the page looks for changes every five minutes. */
 export const revalidate = 300;
 
-export default function Home() {
+export default async function Home() {
+  const [albums, mode] = await Promise.all([getAlbums(), unlockMode()]);
   return (
     <MotionSettings>
       <a href="#latest" className="skip">
@@ -26,12 +28,12 @@ export default function Home() {
       <main>
         <Hero />
         <Ribbons />
-        <Covers ready={[...covers().keys()]}>
+        <Covers ready={albums.filter((a) => a.cover).map((a) => a.slug)}>
           <FilmStrip />
           <YearStacks />
         </Covers>
         <Darkroom />
-        <UnlockSteps />
+        <UnlockSteps open={mode !== "off"} />
         <Campus />
       </main>
       <SignOff />

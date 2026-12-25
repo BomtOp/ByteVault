@@ -1,0 +1,72 @@
+"use client";
+
+import { useCallback, useEffect, useRef, useState } from "react";
+import type { Photo, PhotoPage } from "@/features/gallery/album";
+import { Viewer } from "./viewer";
+
+type Props = { slug: string; title: string; total: number; first: Photo[] };
+
+/** An album's photographs. More arrive as the end comes near, here and in the viewer. */
+export function Roll({ slug, title, total, first }: Props) {
+  const [photos, setPhotos] = useState(first);
+  const [open, setOpen] = useState<number | null>(null);
+  const [failed, setFailed] = useState(false);
+  const end = useRef<HTMLDivElement>(null);
+  const busy = useRef(false);
+  const have = photos.length;
+
+  const more = useCallback(async () => {
+    if (busy.current || have >= total) return;
+    busy.current = true;
+    setFailed(false);
+    try {
+      const answer = await fetch(`/api/photos/${slug}?from=${have}`, { cache: "no-store" });
+      const page = (await answer.json()) as PhotoPage;
+      if (!answer.ok || !page.photos.length) throw new Error();
+      setPhotos((old) => [...old, ...page.photos.filter((p) => !old.some((o) => o.id === p.id))]);
+    } catch {
+      setFailed(true);
+    }
+    busy.current = false;
+  }, [have, slug, total]);
+
+  useEffect(() => {
+    const near = new IntersectionObserver((seen) => seen[0]?.isIntersecting && more(), { rootMargin: "900px" });
+    if (end.current) near.observe(end.current);
+    return () => near.disconnect();
+  }, [more]);
+
+  const move = (i: number) => {
+    setOpen(i);
+    if (i > have - 6) more();
+  };
+
+  return (
+    <>
+      <ul className="roll">
+        {photos.map((p, i) => (
+          <li key={p.id}>
+            <button type="button" onClick={() => move(i)} aria-label={`Open photo ${i + 1} of ${total}${p.alt ? `: ${p.alt}` : ""}`}>
+              <Thumb id={p.id} />
+            </button>
+          </li>
+        ))}
+      </ul>
+      {have < total && (
+        <div ref={end} className="roll-more">
+          {failed ? <button type="button" className="button" onClick={more}>Load more photos</button> : <p role="status">Developing more</p>}
+        </div>
+      )}
+      {open !== null && <Viewer photos={photos} total={total} title={title} at={open} onMove={move} onClose={() => setOpen(null)} />}
+    </>
+  );
+}
+
+function Thumb({ id }: { id: string }) {
+  const [lost, setLost] = useState(false);
+  if (lost) return <span className="roll-lost">This photo didn&rsquo;t load</span>;
+  return (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img src={`/photos/${id}?w=640`} width={640} height={480} alt="" loading="lazy" decoding="async" draggable={false} onError={() => setLost(true)} ref={(img) => { if (img?.complete && !img.naturalWidth && img.currentSrc) setLost(true); }} />
+  );
+}

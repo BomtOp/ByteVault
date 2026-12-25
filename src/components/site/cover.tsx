@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext, useContext, useState, type ReactNode } from "react";
-import type { Album } from "@/content/home";
+import type { Sample } from "@/content/home";
 import { Frame } from "./frame";
 
 const Ready = createContext<ReadonlySet<string>>(new Set());
@@ -10,10 +10,10 @@ const Ready = createContext<ReadonlySet<string>>(new Set());
 export const Covers = ({ ready, children }: { ready: string[]; children: ReactNode }) => <Ready value={new Set(ready)}>{children}</Ready>;
 
 /** An album's photograph from Drive, or its drawn stand-in when there is none or it can't be loaded. */
-export function Cover({ album, sizes }: { album: Album; sizes: string }) {
+export function Cover({ album, sizes, eager }: { album: { id: string; frame: Sample }; sizes: string; eager?: boolean }) {
   const ready = useContext(Ready).has(album.id);
   const [failed, setFailed] = useState(false);
-  if (!ready || failed) return <Frame frame={album.frame} sizes={sizes} />;
+  if (!ready || failed) return <Frame frame={album.frame} sizes={sizes} eager={eager ? "first" : undefined} />;
   const src = (w: number) => `/covers/${album.id}?w=${w}`;
   return (
     // eslint-disable-next-line @next/next/no-img-element
@@ -24,7 +24,8 @@ export function Cover({ album, sizes }: { album: Album; sizes: string }) {
       width={1600}
       height={1000}
       alt=""
-      loading="lazy"
+      loading={eager ? "eager" : "lazy"}
+      fetchPriority={eager ? "high" : undefined}
       decoding="async"
       draggable={false}
       onError={() => setFailed(true)}

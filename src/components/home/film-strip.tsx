@@ -1,6 +1,7 @@
 "use client";
 
 import { animate, motion, useMotionValue, useScroll, useTransform, type AnimationPlaybackControls, type MotionValue } from "motion/react";
+import Link from "next/link";
 import { useEffect, useRef, type PointerEvent } from "react";
 import { Doodle } from "@/components/doodles/doodle";
 import { Title } from "@/components/motion/title";
@@ -126,7 +127,11 @@ export function FilmStrip() {
               <li key={`${album.title}-${album.note}`} className="film-frame">
                 <Cover album={album} sizes="(max-width: 760px) 84vw, 60vw" />
                 <div className="film-caption">
-                  <h3>{album.title}</h3>
+                  <h3>
+                    <Link href={`/events/${album.id}`} className="cover-link" draggable={false}>
+                      {album.title}
+                    </Link>
+                  </h3>
                   {album.note && <p>{album.note}</p>}
                 </div>
                 <span className="film-number" aria-hidden="true">

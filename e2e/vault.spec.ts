@@ -1,0 +1,145 @@
+import { expect, test, type Browser, type Page } from "@playwright/test";
+
+/** One picture for every photo, so nothing is fetched from Drive. Whether a photo is allowed is asked of the real server. */
+async function fakePictures(page: Page) {
+  await page.route(/(?<!api)\/photos\/[^?]+\?/, async (route) => {
+    const answer = await page.request.get(route.request().url());
+    return answer.status() === 404 ? route.fulfill({ status: 404 }) : route.fulfill({ path: "public/samples/02.webp", contentType: "image/webp" });
+  });
+}
+test.afterEach(({ page }) => page.unrouteAll({ behavior: "ignoreErrors" }));
+
+const sideways = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+
+async function signIn(page: Page, who: "admin" | "member") {
+  await page.goto("/team");
+  await page.getByLabel("Email").fill(`${who}@example.com`);
+  await page.getByLabel("Password").fill(`${who}-password`);
+  await page.getByRole("button", { name: "Sign in" }).click();
+  await expect(page.getByRole("heading", { name: "Approve a code" })).toBeVisible();
+}
+
+async function decide(browser: Browser, code: string, button: "Approve" | "They don\u2019t follow", username: string) {
+  const context = await browser.newContext();
+  const page = await context.newPage();
+  await signIn(page, "admin");
+  await page.getByLabel("Code from the message").fill(code);
+  await page.getByLabel("Instagram username").fill(username);
+  if (button === "Approve") await page.getByLabel("I found them").check();
+  await page.getByRole("button", { name: button }).click();
+  await expect(page.getByRole("status")).toContainText(`@${username}`);
+  await context.close();
+}
+
+test("albums can be searched, filtered and shared by address", async ({ page }) => {
+  await page.goto("/archive");
+  const cards = page.locator(".card h2");
+  await expect(cards).toHaveCount(3);
+  await page.getByRole("searchbox").fill("ignite");
+  await expect(cards).toHaveText(["Ignite, day 1"]);
+  await expect(page).toHaveURL("/archive?q=ignite");
+  await page.getByRole("searchbox").fill("");
+  await page.getByRole("button", { name: "2026\u201327" }).click();
+  await expect(cards).toHaveCount(2);
+  await page.getByRole("button", { name: "Workshops" }).click();
+  await expect(cards).toHaveText(["AWS Event"]);
+  await page.reload();
+  await expect(cards).toHaveText(["AWS Event"]);
+  await page.getByRole("searchbox").fill("zzz");
+  await page.getByRole("button", { name: "Show every album" }).click();
+  await expect(cards).toHaveCount(3);
+  expect(await sideways(page)).toBe(0);
+});
+
+test("an album opens with its previews only, and they can be paged through", async ({ page }) => {
+  await fakePictures(page);
+  await page.goto("/archive");
+  await page.getByRole("link", { name: "AWS Event" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "AWS Event" })).toBeVisible();
+  await expect(page.locator(".roll button")).toHaveCount(3);
+  await expect(page.getByRole("heading", { name: "9 more in the dark." })).toBeVisible();
+  await page.getByRole("button", { name: "Open photo 1 of 3" }).click();
+  const viewer = page.getByRole("dialog");
+  await expect(viewer).toHaveAccessibleName("AWS Event, photo 1 of 3");
+  await page.keyboard.press("ArrowRight");
+  await expect(viewer).toHaveAccessibleName("AWS Event, photo 2 of 3");
+  await page.keyboard.press("Escape");
+  await expect(viewer).toHaveCount(0);
+  expect(await sideways(page)).toBe(0);
+});
+
+test("a long album arrives in pages", async ({ page, browser }) => {
+  await fakePictures(page);
+  await page.goto("/unlock?from=celestia");
+  await page.getByRole("button", { name: "Get my code" }).click();
+  await decide(browser, (await page.locator(".ticket strong").textContent())!, "Approve", "long.album");
+  await page.getByRole("link", { name: "Open Celestia" }).click({ timeout: 15_000 });
+  await expect(page.locator(".roll li")).toHaveCount(60);
+  await page.locator(".roll-more").scrollIntoViewIfNeeded();
+  await expect.poll(() => page.locator(".roll li").count()).toBeGreaterThanOrEqual(120);
+  expect(((await (await page.request.get("/api/photos/celestia?from=120")).json()) as { photos: unknown[] }).photos).toHaveLength(10);
+});
+
+test("a follower is let in by hand, sees everything, and can lock the device again", async ({ page, browser }, info) => {
+  await fakePictures(page);
+  await page.goto("/unlock?from=aws-event");
+  await expect(page.getByText("Automatic checking is off right now")).toBeVisible();
+  await page.getByRole("button", { name: "Get my code" }).click();
+  const code = (await page.locator(".ticket strong").textContent())!;
+  expect(code).toMatch(/^BV-[2-9A-Z]{6}$/);
+  await expect(page.getByRole("heading", { name: "Waiting for your message" })).toBeVisible();
+
+  // Closing the page and coming back later picks up where it left off.
+  await page.goto("/archive");
+  await page.goto("/unlock?from=aws-event");
+  await expect(page.getByRole("heading", { name: "Waiting for your message" })).toBeVisible();
+
+  await decide(browser, code, "Approve", `asha.${info.project.name}`);
+  await expect(page.getByRole("heading", { name: "You\u2019re in!" })).toBeVisible({ timeout: 15_000 });
+  await page.getByRole("link", { name: "Open AWS Event" }).click();
+  await expect(page.locator(".roll button")).toHaveCount(12);
+  await expect(page.getByText("in the dark.")).toHaveCount(0);
+
+  const photo = await page.locator(".roll img").last().getAttribute("src");
+  expect((await page.request.get(photo!)).status()).not.toBe(404);
+  const stranger = await browser.newContext();
+  const refused = await stranger.request.get(new URL(photo!, page.url()).href);
+  expect(refused.status()).toBe(404);
+  expect(refused.headers()["cache-control"]).toBe("no-store");
+  await stranger.close();
+
+  await page.goto("/unlock");
+  await page.getByRole("button", { name: "Lock this device" }).click();
+  await expect(page.getByRole("button", { name: "Get my code" })).toBeVisible();
+  expect((await page.request.get(photo!)).status()).toBe(404);
+});
+
+test("someone who doesn't follow is turned down and can try again", async ({ page, browser }) => {
+  await page.goto("/unlock");
+  await page.getByRole("button", { name: "Get my code" }).click();
+  await decide(browser, (await page.locator(".ticket strong").textContent())!, "They don\u2019t follow", "ravi");
+  await expect(page.getByRole("heading", { name: "The club couldn\u2019t find your follow" })).toBeVisible({ timeout: 15_000 });
+  await page.getByRole("button", { name: "Get a fresh code" }).click();
+  await expect(page.locator(".ticket strong")).toBeVisible();
+});
+
+test("the team page keeps out strangers and members can't approve", async ({ page }) => {
+  await page.goto("/team");
+  await page.getByLabel("Email").fill("admin@example.com");
+  await page.getByLabel("Password").fill("wrong");
+  await page.getByRole("button", { name: "Sign in" }).click();
+  await expect(page.getByText("don\u2019t match a team account")).toBeVisible();
+  await signIn(page, "member");
+  await expect(page.getByText("Only admins can approve codes.")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Approve" })).toHaveCount(0);
+});
+
+test("Meta's address says it isn't set up when its settings are missing", async ({ request }) => {
+  expect((await request.get("/api/instagram?hub.mode=subscribe&hub.verify_token=&hub.challenge=1")).status()).toBe(503);
+  expect((await request.post("/api/instagram", { data: { object: "instagram" } })).status()).toBe(503);
+});
+
+test("odd photo addresses find nothing", async ({ request }) => {
+  for (const path of ["/photos/1?w=640", "/photos/00000000-0000-4000-8000-000000000000?w=640", "/photos/00000000-0000-4000-8000-000000000000", "/events/nothing"])
+    expect((await request.get(path)).status()).toBe(404);
+});

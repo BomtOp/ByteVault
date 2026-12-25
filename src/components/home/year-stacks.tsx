@@ -1,6 +1,7 @@
 "use client";
 
 import { motion } from "motion/react";
+import Link from "next/link";
 import { useRef, useState } from "react";
 import { Scatter, type Mark } from "@/components/doodles/scatter";
 import { Title } from "@/components/motion/title";
@@ -71,7 +72,7 @@ export function YearStacks() {
                       {isOpen && i === 0 && <span className="tape" aria-hidden="true" />}
                       <Cover album={album} sizes="(max-width: 760px) 46vw, 25vw" />
                       <figcaption className="hand" aria-hidden={!isOpen}>
-                        {isOpen ? album.title : i === 3 ? s.label : ""}
+                        {isOpen ? <Link href={`/events/${album.id}`} draggable={false}>{album.title}</Link> : i === 3 ? s.label : ""}
                       </figcaption>
                     </motion.figure>
                   </motion.div>
@@ -80,6 +81,9 @@ export function YearStacks() {
             }),
           )}
         </div>
+        <p className="years-all">
+          <Link href="/archive" className="button">See every album</Link>
+        </p>
         <p className="sr-only" aria-live="polite">
           {shelf ? `${shelf.label}: ${shelf.albums.map((a) => a.title).join(", ")}` : ""}
         </p>

@@ -6,18 +6,40 @@ Create. Communicate.
 
 ## Where it stands
 
-The site is built in five steps. **Step 1, the look and the home page, is here.** Not built yet: the archive and event pages, the admin area, Google Drive import and Instagram unlocking. The home page says that unlocking isn't open.
+Working: the home page, the archive with search and filters, album pages with a photo viewer, unlocking for Instagram followers, and a team page for approving codes by hand.
 
-An album shows a photograph once the club picks a cover for it (`DRIVE_COVERS`, see `.env.example`). Until then it shows a drawn scene. The two logos in `public/brand` are the club's and department's own artwork.
+Not built yet: managing albums and the team on the site, reading closed Google Drive folders with a service account, analytics, and the privacy, about and photo removal pages. Downloads have no daily limit.
+
+An album shows a photograph once it has a cover. Until then it shows a drawn scene. The two logos in `public/brand` are the club's and department's own artwork.
+
+## How unlocking works
+
+1. A visitor gets a one-time code and sends it to the club on Instagram.
+2. With Instagram connected, the server confirms that the message came from Meta, matches the code and asks Meta whether the sender follows the club. Otherwise an admin reads the code in the club's messages, checks the follower list and approves it at `/team`.
+3. The waiting page opens by itself. Access lasts 30 days on up to three devices.
+4. With Instagram connected, the follow is checked again each week and an unfollow ends access. People approved by hand are not checked again before their 30 days are over.
+
+With neither route set up, the site says that unlocking isn't open. Nothing is ever approved by default.
+
+**Folders that are open to anyone with the link can still be opened by anyone who has it.** The site never shows a Drive link, but the lock only means something once the folders are closed.
 
 ## Run it
 
-Needs Node 22 or newer. Step 1 needs no keys or accounts. Album covers are optional.
+Needs Node 22 or newer. Without any settings the site runs with the club's album names and unlocking closed.
 
 ```sh
 npm install
 npm run dev        # http://localhost:3000
+npm run db:local   # optional: a throwaway database with made-up albums; it prints the settings to use
 ```
+
+## Set it up for real
+
+All settings are server-side. Names and notes are in `.env.example`.
+
+1. **Database.** Run the files in `supabase/migrations` on a Supabase project. Add albums to `archive.albums`, then run `supabase/import.sql` to read their photo lists.
+2. **Team.** Create each person in Supabase under Authentication, then add their id, name and role to `archive.team`. The site offers approval by hand once there is an admin.
+3. **Instagram.** Connect the club's professional account to a Meta app with Instagram login, and set the four `INSTAGRAM_` values. Point the app's webhook at `/api/instagram` and subscribe to `messages`. Test with an account that has no role on the app: Meta may ask for App Review before it delivers messages from the public.
 
 ## Check it
 
@@ -40,7 +62,9 @@ The browser tests need Chromium once: `npx playwright install chromium`.
 | `src/components/play` | Snap in the corner, the clapperboard, and the doodles that jump out when you tap |
 | `src/components/doodles`, `src/lib/doodle.ts` | Hand-drawn marks |
 | `src/components/motion`, `src/lib/motion.ts` | Springing headings and shared springs |
-| `src/server` | Server-only code: album covers from Google Drive |
+| `src/features` | Albums and unlocking: the rules, without pages |
+| `src/server` | Server-only code: database, sessions, Instagram and Google Drive |
+| `supabase` | The database, and the script that reads photo lists from Drive |
 | `src/content` | Words and album names shown on the home page |
 | `scripts` | `npm run samples` acts out the stand-in pictures with the cast and saves them |
 
