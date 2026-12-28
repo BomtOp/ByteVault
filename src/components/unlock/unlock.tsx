@@ -138,7 +138,7 @@ export function Unlock({ mode, pending, viewer, prints, back }: Props) {
                 <InstagramLink to="chat" className="button" onPress={take}>{phone === "iphone" ? "Open Instagram" : "Open Instagram chat"}</InstagramLink>
               </div>
               {phone === "iphone" && <p className="ticket-hint">Tap Message on the club&rsquo;s page and paste the code. Nothing opened? <InstagramLink to="chat" web onPress={take}>Open the chat in this browser</InstagramLink></p>}
-              {phone === "android" && <p className="ticket-hint">Nothing opened? <InstagramLink to="chat" web onPress={take}>Open the chat in this browser</InstagramLink>, or <a href={profileInApp(phone)} onClick={take}>open the club in the app</a> and tap Message.</p>}
+              {phone === "android" && <p className="ticket-hint">Nothing opened? <InstagramLink to="chat" web onPress={take}>Open the chat in this browser</InstagramLink> <a href={profileInApp(phone)} onClick={take}>Open the club in the app</a> and tap Message.</p>}
             </motion.div>
           ) : (
             <motion.div key="crew" className="gate-crew" aria-hidden="true" initial={{ y: 60, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 60, opacity: 0 }} transition={thrown}>
