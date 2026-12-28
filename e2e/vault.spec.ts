@@ -70,6 +70,77 @@ test("an album opens with its previews only, and they can be paged through", asy
   expect(await sideways(page)).toBe(0);
 });
 
+test("Back puts an open photo away and stays in the album, where it was", async ({ page }) => {
+  await fakePictures(page);
+  await page.goto("/archive");
+  await page.getByRole("link", { name: "AWS Event" }).click();
+  await page.getByRole("button", { name: "Open photo 1 of 3" }).click();
+  const viewer = page.getByRole("dialog");
+  await expect(viewer).toBeVisible();
+  const scroll = await page.evaluate(() => scrollY);
+  await page.goBack();
+  await expect(viewer).toHaveCount(0);
+  await expect(page).toHaveURL(/\/events\//);
+  expect(Math.abs((await page.evaluate(() => scrollY)) - scroll)).toBeLessThan(4);
+  // Closed by its button, it leaves no spare step behind.
+  await page.getByRole("button", { name: "Open photo 2 of 3" }).click();
+  await viewer.getByRole("button", { name: "Close" }).click();
+  await expect(viewer).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Open photo 2 of 3" })).toBeFocused();
+  await page.waitForTimeout(200);
+  await page.goBack();
+  await expect(page).toHaveURL(/\/archive$/);
+});
+
+test("a photo follows the fingers: closer, along, and away", async ({ page, isMobile }) => {
+  test.skip(!isMobile, "needs a touch screen");
+  await fakePictures(page);
+  await page.goto("/archive");
+  await page.getByRole("link", { name: "AWS Event" }).click();
+  const viewer = page.getByRole("dialog");
+  const photo = page.locator(".viewer-slide[aria-hidden=false] .viewer-photo");
+  const wide = async () => (await photo.boundingBox())!.width;
+  const cdp = await page.context().newCDPSession(page);
+  type Finger = { x: number; y: number };
+  const touch = (type: "touchStart" | "touchMove" | "touchEnd", at: Finger[]) => cdp.send("Input.dispatchTouchEvent", { type, touchPoints: at.map((p, id) => ({ ...p, id })) });
+  const drag = async (from: Finger[], to: Finger[]) => {
+    for (let n = 1; n <= from.length; n++) await touch("touchStart", from.slice(0, n));
+    for (let i = 1; i <= 8; i++) await touch("touchMove", from.map((p, n) => ({ x: p.x + ((to[n]!.x - p.x) * i) / 8, y: p.y + ((to[n]!.y - p.y) * i) / 8 })));
+  };
+  await page.getByRole("button", { name: "Open photo 1 of 3" }).click();
+  await page.waitForTimeout(700);
+  const { x, y, width } = (await photo.boundingBox())!;
+  const c = { x: x + width / 2, y: y + 60 };
+  // Two fingers apart.
+  await drag([{ x: c.x - 40, y: c.y }, { x: c.x + 40, y: c.y }], [{ x: c.x - 100, y: c.y }, { x: c.x + 100, y: c.y }]);
+  await touch("touchEnd", []);
+  await expect.poll(wide).toBeGreaterThan(width * 2);
+  await expect(viewer.getByRole("button", { name: "Zoom" })).toHaveAttribute("aria-pressed", "true");
+  // Two taps put it back.
+  for (let i = 0; i < 2; i++) { await touch("touchStart", [c]); await touch("touchEnd", []); }
+  await expect.poll(async () => Math.abs((await wide()) - width)).toBeLessThan(2);
+  // The next photo shows while the finger is still down.
+  await drag([{ x: 330, y: c.y }], [{ x: 130, y: c.y }]);
+  const next = (await page.locator(".viewer-slide").last().locator(".viewer-photo").boundingBox())!;
+  expect(next.x).toBeLessThan(page.viewportSize()!.width);
+  await expect(viewer).toHaveAccessibleName("AWS Event, photo 1 of 3");
+  await touch("touchEnd", []);
+  await expect(viewer).toHaveAccessibleName("AWS Event, photo 2 of 3");
+  await page.waitForTimeout(700);
+  // The first and last photos give a little, then return.
+  await page.keyboard.press("ArrowLeft");
+  await page.waitForTimeout(700);
+  await drag([{ x: 100, y: c.y }], [{ x: 350, y: c.y }]);
+  expect((await photo.boundingBox())!.x - x).toBeLessThan(160);
+  await touch("touchEnd", []);
+  await expect.poll(async () => Math.abs((await photo.boundingBox())!.x - x)).toBeLessThan(2);
+  await expect(viewer).toHaveAccessibleName("AWS Event, photo 1 of 3");
+  await drag([c], [{ x: c.x + 20, y: c.y + 320 }]);
+  await touch("touchEnd", []);
+  await expect(viewer).toHaveCount(0);
+  await expect(page).toHaveURL(/\/events\//);
+});
+
 for (const [name, start] of [["Pixel 7", "intent://ig.me/m/byteclubcse#Intent;"], ["iPhone 15", "instagram://user?username=byteclubcse"], ["Desktop Chrome", "https://ig.me/m/byteclubcse"]] as const)
   test(`the code page opens Instagram the right way on ${name}`, async ({ browser, baseURL }) => {
     const { userAgent, viewport, deviceScaleFactor, isMobile, hasTouch } = devices[name]!;
