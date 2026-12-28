@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Bagel_Fat_One, Covered_By_Your_Grace, Figtree } from "next/font/google";
 import type { ReactNode } from "react";
+import { Away } from "@/components/site/away";
 import { Turns } from "@/components/site/turn";
 import { currentTurn } from "@/server/turn";
 import "./globals.css";
@@ -25,6 +26,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
     <html lang="en" className={`${sans.variable} ${fat.variable} ${hand.variable}`} data-scroll-behavior="smooth">
       <body>
         <Turns turn={turn}>{children}</Turns>
+        <Away />
       </body>
     </html>
   );

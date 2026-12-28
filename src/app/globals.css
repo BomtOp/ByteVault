@@ -171,8 +171,10 @@
     transition: transform 0.35s cubic-bezier(0.34, 1.6, 0.5, 1), background-color 0.2s;
   }
   .button:hover {
-    background: #ffd65e;
-    transform: rotate(-2deg) scale(1.04);
+    @media (hover: hover) {
+      background: #ffd65e;
+      transform: rotate(-2deg) scale(1.04);
+    }
   }
   .button:active {
     transform: scale(0.95);
@@ -184,7 +186,9 @@
     box-shadow: inset 0 0 0 2px #fff;
   }
   .button.line:hover {
-    background: rgb(255 243 224 / 0.14);
+    @media (hover: hover) {
+      background: rgb(255 243 224 / 0.14);
+    }
   }
   .button.small {
     min-height: 44px;
@@ -242,11 +246,14 @@
     display: flex;
     align-items: center;
     gap: clamp(4px, 1.6vw, 22px);
+    /* With very large text it takes a second row instead of cutting words off. */
+    flex-wrap: wrap;
+    justify-content: center;
     max-width: calc(100vw - 16px);
-    height: 56px;
+    min-height: 56px;
     padding: 0 6px 0 20px;
     overflow: hidden;
-    border-radius: 99px;
+    border-radius: 28px;
     background: rgb(255 248 238 / 0.9);
     -webkit-backdrop-filter: blur(18px) saturate(170%);
     backdrop-filter: blur(18px) saturate(170%);
@@ -276,7 +283,11 @@
     color: var(--color-mute);
     transition: color 0.2s;
   }
-  .nav-link:hover,
+  .nav-link:hover {
+    @media (hover: hover) {
+      color: var(--color-ink);
+    }
+  }
   .nav-link[aria-current] {
     color: var(--color-ink);
   }
@@ -294,7 +305,9 @@
     color: #fff;
   }
   .nav-insta:hover {
-    background: var(--color-purple);
+    @media (hover: hover) {
+      background: var(--color-purple);
+    }
   }
   .nav-progress {
     position: absolute;
@@ -306,7 +319,7 @@
 
   /* ---- the crew on stage ---- */
   .hero {
-    height: 400svh;
+    height: 200svh;
     background: #fff6df;
   }
   .hero-stage {
@@ -437,6 +450,7 @@
   }
   .hero-actions {
     display: flex;
+    flex-wrap: wrap;
     justify-content: flex-end;
     gap: 10px;
   }
@@ -598,7 +612,9 @@
     transition: transform 0.7s var(--ease-out);
   }
   .film-frame:hover img {
-    transform: scale(1.05) rotate(0.6deg);
+    @media (hover: hover) {
+      transform: scale(1.05) rotate(0.6deg);
+    }
   }
   .film-reel {
     position: absolute;
@@ -620,7 +636,9 @@
     transition: transform 0.3s cubic-bezier(0.34, 1.6, 0.5, 1);
   }
   .clapper:hover {
-    transform: scale(1.06) rotate(4deg);
+    @media (hover: hover) {
+      transform: scale(1.06) rotate(4deg);
+    }
   }
   .clapper:active {
     transform: scale(0.95);
@@ -683,7 +701,9 @@
     transition: background-color 0.2s, color 0.2s, transform 0.25s var(--ease-out);
   }
   .years-tabs button:hover {
-    background: rgb(27 24 48 / 0.12);
+    @media (hover: hover) {
+      background: rgb(27 24 48 / 0.12);
+    }
   }
   .years-tabs button:active {
     transform: scale(0.96);
@@ -775,7 +795,9 @@
     transition: translate 0.35s cubic-bezier(0.34, 1.6, 0.5, 1);
   }
   .print-card:hover {
-    translate: 0 -6px;
+    @media (hover: hover) {
+      translate: 0 -6px;
+    }
   }
 
   /* ---- glimpses ---- */
@@ -806,10 +828,15 @@
     box-shadow: 0 18px 34px -16px rgb(120 20 80 / 0.55);
     transition: rotate 0.35s cubic-bezier(0.34, 1.6, 0.5, 1), translate 0.35s cubic-bezier(0.34, 1.6, 0.5, 1);
   }
-  .glimpse:hover,
   .glimpse:focus-within {
     rotate: 0deg !important;
     translate: 0 -6px;
+  }
+  .glimpse:hover {
+    @media (hover: hover) {
+      rotate: 0deg !important;
+      translate: 0 -6px;
+    }
   }
   .glimpse img {
     width: 100%;
@@ -852,7 +879,9 @@
     transition: translate 0.4s cubic-bezier(0.34, 1.8, 0.5, 1);
   }
   .cord:hover {
-    translate: 0 8px;
+    @media (hover: hover) {
+      translate: 0 8px;
+    }
   }
   .cord:active {
     translate: 0 26px;
@@ -1001,7 +1030,7 @@
   .unlock {
     position: relative;
     --mark: var(--color-red);
-    height: 340svh;
+    height: 240svh;
     background: var(--paper-unlock);
   }
   .unlock-hold {
@@ -1288,7 +1317,9 @@
     position: relative;
   }
   .sky:hover .sky-sun {
-    transform: rotate(24deg) scale(1.08);
+    @media (hover: hover) {
+      transform: rotate(24deg) scale(1.08);
+    }
   }
   .sky-moon {
     border-radius: 50%;
@@ -1561,8 +1592,10 @@
     rotate: 3deg;
   }
   .signoff-logos li:hover {
-    rotate: 0deg;
-    scale: 1.06;
+    @media (hover: hover) {
+      rotate: 0deg;
+      scale: 1.06;
+    }
   }
   .signoff-logos img {
     width: auto;
@@ -1628,7 +1661,9 @@
     transition: transform 0.3s cubic-bezier(0.34, 1.6, 0.5, 1);
   }
   .companion-body:hover {
-    transform: scale(1.06);
+    @media (hover: hover) {
+      transform: scale(1.06);
+    }
   }
   .companion canvas {
     display: block;
@@ -1707,6 +1742,13 @@
   .lost .lead {
     margin: 0;
   }
+  .lost-link {
+    display: grid;
+    place-items: center;
+    min-height: 44px;
+    font-weight: 600;
+    text-decoration: underline;
+  }
   .lost img {
     width: min(58vw, 300px);
     height: auto;
@@ -1783,8 +1825,17 @@
 
 @layer components {
   @media (max-width: 760px) {
-    .nav-insta {
+    .nav-insta:not(.nav-albums),
+    .nav-link[href="#latest"] {
       display: none;
+    }
+    .nav-albums {
+      padding-inline: 14px;
+    }
+    @media (max-width: 350px) {
+      .nav-link[href="#years"] {
+        display: none;
+      }
     }
     .nav-bar {
       padding: 0 8px 0 16px;
@@ -1812,9 +1863,16 @@
     .hero-canvas {
       height: 92%;
     }
+    .hero-actions {
+      justify-content: center;
+    }
     .hero-actions .button {
       min-height: 48px;
       padding-inline: 18px;
+      @media (max-width: 350px) {
+        padding-inline: 11px;
+        font-size: 0.9375rem;
+      }
     }
     .hero .scatter > span:nth-child(n + 5) {
       display: none;
@@ -2065,6 +2123,29 @@
   }
 }
 
+@media (prefers-contrast: more) {
+  :root {
+    --color-mute: var(--color-ink);
+  }
+  .nav-bar {
+    background: #fff;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    box-shadow: 0 0 0 2px var(--color-ink);
+  }
+  .button {
+    outline: 2px solid currentColor;
+    outline-offset: -2px;
+  }
+}
+
+/* Drawings on a part of the page nobody is looking at hold still. */
+[data-away] *,
+[data-away] *::before,
+[data-away] *::after {
+  animation-play-state: paused !important;
+}
+
 /* ---- pages beyond the home page ---- */
 @layer components {
   .cover-link::after {
@@ -2158,7 +2239,9 @@
     transition: background-color 0.2s, color 0.2s, transform 0.3s cubic-bezier(0.34, 1.6, 0.5, 1);
   }
   .chips button:hover {
-    background: #fff;
+    @media (hover: hover) {
+      background: #fff;
+    }
   }
   .chips button:active {
     transform: scale(0.94);
@@ -2192,7 +2275,9 @@
     transition: translate 0.35s cubic-bezier(0.34, 1.6, 0.5, 1);
   }
   .card:hover {
-    translate: 0 -8px;
+    @media (hover: hover) {
+      translate: 0 -8px;
+    }
   }
   .card:active {
     translate: 0 -2px;
@@ -2315,7 +2400,9 @@
     transition: transform 0.35s cubic-bezier(0.34, 1.6, 0.5, 1);
   }
   .roll button:hover {
-    transform: scale(1.02) rotate(-0.4deg);
+    @media (hover: hover) {
+      transform: scale(1.02) rotate(-0.4deg);
+    }
   }
   .roll button:active {
     transform: scale(0.98);
@@ -2811,7 +2898,9 @@
     background: #fff;
   }
   .desk-list a:hover {
-    background: var(--color-cream);
+    @media (hover: hover) {
+      background: var(--color-cream);
+    }
   }
   .desk-list span {
     font-size: 0.95rem;
