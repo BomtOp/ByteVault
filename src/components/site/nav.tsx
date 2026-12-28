@@ -34,7 +34,7 @@ export function Nav() {
             </a>
           ))}
         </nav>
-        <Link href="/archive" className="button small nav-insta">
+        <Link href="/archive" className="button small nav-insta nav-albums">
           Albums
         </Link>
         <motion.span aria-hidden="true" className="nav-progress" style={{ scaleX: scrollYProgress }} />

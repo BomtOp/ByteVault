@@ -209,3 +209,22 @@ test("an album without a cover has no public picture", async ({ request }) => {
   for (const path of ["/covers/innovex?w=640", "/covers/nothing?w=640", "/covers/innovex?w=99999", "/covers/innovex"])
     expect((await request.get(path)).status()).toBe(404);
 });
+
+test("albums are one tap away, drawings out of sight rest, and big text isn't cut off", async ({ page }) => {
+  await page.goto("/");
+  const nav = page.locator(".nav-bar");
+  await expect(nav.getByRole("link", { name: "Albums" })).toBeVisible();
+  await expect(page.locator("#years")).toHaveAttribute("data-away", "");
+  await expect(page.locator("#top")).not.toHaveAttribute("data-away");
+  await scrollScene(page, "years", 0);
+  await expect(page.locator("#years")).not.toHaveAttribute("data-away");
+  await expect(page.locator("#top")).toHaveAttribute("data-away", "");
+  await page.addStyleTag({ content: "html { font-size: 200% !important }" });
+  const cut = await nav.evaluate((bar) => {
+    const b = bar.getBoundingClientRect();
+    return [...bar.querySelectorAll("a")].filter((a) => a.offsetParent).map((a) => a.getBoundingClientRect()).filter((r) => r.left < b.left - 1 || r.right > b.right + 1 || r.bottom > b.bottom + 1).length;
+  });
+  expect(cut).toBe(0);
+  await nav.getByRole("link", { name: "Albums" }).click();
+  await expect(page).toHaveURL(/\/archive$/);
+});
