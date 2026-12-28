@@ -41,15 +41,45 @@ export function Roll({ slug, title, total, first }: Props) {
     if (i > have - 6) more();
   };
 
+  // An open photo has its own step in the history, so the phone's Back button puts it away instead of leaving the album.
+  const list = useRef<HTMLUListElement>(null);
+  const stepped = useRef(false);
+  const step = useCallback(() => {
+    if (stepped.current) return;
+    stepped.current = true;
+    window.history.scrollRestoration = "manual";
+    window.history.pushState(null, "");
+  }, []);
+  useEffect(() => {
+    const gone = () => {
+      if (!stepped.current) return;
+      stepped.current = false;
+      setTimeout(() => (window.history.scrollRestoration = "auto"), 100);
+    };
+    window.addEventListener("popstate", gone);
+    return () => {
+      window.removeEventListener("popstate", gone);
+      window.history.scrollRestoration = "auto";
+    };
+  }, []);
+  const thumb = useCallback((i: number) => list.current?.children[i]?.querySelector("button") ?? null, []);
+  const shut = useCallback(() => {
+    if (stepped.current) window.history.back();
+    setOpen((i) => {
+      if (i !== null) requestAnimationFrame(() => thumb(i)?.focus({ preventScroll: true }));
+      return null;
+    });
+  }, [thumb]);
+
   /** Five previews fill a block: one large, four small. */
   const five = total === 5;
 
   return (
     <>
-      <ul className={five ? "roll roll-five" : "roll"}>
+      <ul ref={list} className={five ? "roll roll-five" : "roll"}>
         {photos.map((p, i) => (
-          <li key={p.id}>
-            <button type="button" onClick={() => move(i)} aria-label={`Open photo ${i + 1} of ${total}${p.alt ? `: ${p.alt}` : ""}`}>
+          <li key={p.id} data-out={open === i ? "" : undefined}>
+            <button type="button" onClick={() => { step(); move(i); }} aria-label={`Open photo ${i + 1} of ${total}${p.alt ? `: ${p.alt}` : ""}`}>
               <Thumb id={p.id} large={five && i === 0} />
             </button>
           </li>
@@ -60,7 +90,7 @@ export function Roll({ slug, title, total, first }: Props) {
           {failed ? <button type="button" className="button" onClick={more}>Load more photos</button> : <p role="status">Developing more</p>}
         </div>
       )}
-      {open !== null && <Viewer photos={photos} total={total} title={title} at={open} onMove={move} onClose={() => setOpen(null)} />}
+      {open !== null && <Viewer photos={photos} total={total} title={title} at={open} thumb={thumb} onMove={move} onStay={step} onClose={shut} />}
     </>
   );
 }

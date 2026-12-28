@@ -2411,23 +2411,60 @@
   }
   .viewer-stage {
     position: absolute;
-    inset: 72px 16px 24px;
-    display: grid;
-    place-items: center;
+    inset: 0;
     touch-action: none;
+    cursor: zoom-in;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+  }
+  .viewer-stage[data-near] {
     cursor: grab;
   }
   .viewer-stage:active {
     cursor: grabbing;
   }
-  .viewer-stage img {
-    max-width: 100%;
-    max-height: calc(100svh - 96px);
-    width: auto;
-    height: auto;
+  .viewer-slide {
+    position: absolute;
+    inset-block: 72px 24px;
+    display: grid;
+    place-items: center;
+  }
+  .viewer-photo {
+    position: relative;
+    flex: none;
     border-radius: 6px;
-    user-select: none;
-    -webkit-user-select: none;
+    will-change: transform;
+  }
+  /* Close up, the browser draws it again at full sharpness. */
+  .viewer-stage[data-near] .viewer-photo {
+    will-change: auto;
+  }
+  .viewer-photo img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    max-width: none;
+    height: 100%;
+    border-radius: 6px;
+  }
+  .viewer-photo img + img {
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+  .viewer-photo img + img[data-ready] {
+    opacity: 1;
+  }
+  .viewer-lost {
+    position: absolute;
+    inset: auto 12px 12px;
+    padding: 8px 14px;
+    border-radius: 8px;
+    background: var(--color-night);
+    text-align: center;
+  }
+  .roll li[data-out] button {
+    visibility: hidden;
   }
   .viewer-bar {
     position: absolute;
@@ -2462,6 +2499,7 @@
   }
   .viewer-step:active {
     transform: scale(0.9);
+    transition-duration: 0.08s;
   }
   .viewer-step:disabled {
     opacity: 0;
