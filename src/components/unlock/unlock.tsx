@@ -136,9 +136,9 @@ export function Unlock({ mode, pending, viewer, prints, back }: Props) {
               <Left until={code.until} onEnd={() => setState((s) => (s === "waiting" ? "expired" : s))} />
               {inside ? (
                 <>
-                  <InstagramLink to="chat" className="button ticket-copy" orElse={phone ? profileInApp(phone) : undefined} onPress={take}>{phone === "android" ? "Open Byte Club chat" : "Message Byte Club"}</InstagramLink>
+                  <InstagramLink to="chat" className="button ticket-copy" onPress={take}>Open Byte Club chat</InstagramLink>
                   <ol className="ticket-steps">
-                    <li>Tap the button. It copies your code and opens {phone === "android" ? "the chat" : <>@{site.instagram.handle} in the app. Tap Message there</>}.</li>
+                    <li>Tap the button. It copies your code and opens the chat.</li>
                     <li>Paste the code and send it.</li>
                     <li>Open the link in the club&rsquo;s bio again and tap Unlock. If you follow the club, the albums open.</li>
                   </ol>

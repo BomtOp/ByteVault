@@ -182,9 +182,14 @@ test("inside Instagram's own browser, one button copies the code and heads for t
   await expect(page.locator(".ticket-steps li")).toHaveCount(3);
   expect(await sideways(page)).toBe(0);
   if (process.env.SHOTS) await page.waitForTimeout(1200).then(() => page.screenshot({ path: `${process.env.SHOTS}/inside.png`, fullPage: true }));
-  const button = page.getByRole("link", { name: "Message Byte Club" });
-  await expect(button).toHaveAttribute("href", "instagram://user?username=byteclubcse");
+  const button = page.getByRole("link", { name: "Open Byte Club chat" });
+  await expect(button).toHaveAttribute("href", "https://ig.me/m/byteclubcse");
+  await expect(button).toHaveAttribute("target", "_blank");
+  await context.route("https://ig.me/**", (route) => route.fulfill({ contentType: "text/html", body: "<h1>Chat</h1>" }));
+  const chat = context.waitForEvent("page");
   await button.click();
+  await expect(await chat).toHaveURL("https://ig.me/m/byteclubcse");
+  await (await chat).close();
   await expect(page.getByRole("button", { name: "Code copied" })).toBeVisible();
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(code);
   await page.waitForTimeout(2000);
@@ -194,18 +199,6 @@ test("inside Instagram's own browser, one button copies the code and heads for t
   await again.goto("/unlock");
   await expect(again.getByRole("heading", { name: "Waiting for your message" })).toBeVisible();
   await context.close();
-});
-
-test("inside Instagram's own browser on Android, the button names the chat itself", async ({ browser, baseURL }) => {
-  const { viewport, isMobile, hasTouch, userAgent } = devices["Pixel 7"]!;
-  const page = await browser.newPage({ baseURL, viewport, isMobile, hasTouch, userAgent: `${userAgent} Instagram 400.0.0` });
-  await page.goto("/unlock");
-  await page.getByRole("button", { name: "Get my code" }).click();
-  await expect(page.getByRole("link", { name: "Open Byte Club chat" })).toHaveAttribute("href", /^intent:\/\/ig\.me\/m\/byteclubcse#Intent;/);
-  expect(await sideways(page)).toBe(0);
-  await page.goto("/try-chat");
-  await expect(page.getByRole("link", { name: /^Try \d$/ })).toHaveCount(7);
-  await page.close();
 });
 
 test("a long album arrives in pages", async ({ page, browser }) => {
