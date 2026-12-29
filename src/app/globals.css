@@ -2721,6 +2721,22 @@
     gap: 10px;
     margin-top: 24px;
   }
+  .ticket-copy {
+    margin-top: 18px;
+  }
+  .ticket-steps {
+    display: grid;
+    gap: 10px;
+    margin-top: 22px;
+    padding-left: 1.4em;
+    list-style: decimal;
+    text-align: left;
+    line-height: 1.4;
+  }
+  .ticket-steps ::marker {
+    color: var(--color-yellow);
+    font-weight: 700;
+  }
   .ticket-hint {
     margin-top: 18px;
     font-size: 0.95rem;

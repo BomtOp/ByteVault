@@ -12,6 +12,9 @@ export function phoneOf(agent: string, touches = 0): Phone {
   return /iPhone|iPad|iPod/.test(agent) || (/Macintosh/.test(agent) && touches > 1) ? "iphone" : null;
 }
 
+/** The browser inside Instagram itself, where links in a bio open. The web chat asks people there to sign in again. */
+export const insideInstagram = (agent: string) => /Instagram/.test(agent);
+
 /** A browser built into another app. These often ignore app addresses and new tabs without a word. */
 export const insideApp = (agent: string) => /Instagram|FBAN|FBAV|FB_IAB|; wv\)/.test(agent) || (/iPhone|iPad|iPod/.test(agent) && !/Safari\//.test(agent));
 

@@ -9,7 +9,7 @@ import { Doodle } from "@/components/doodles/doodle";
 import { Scatter, type Mark } from "@/components/doodles/scatter";
 import { Title } from "@/components/motion/title";
 import { Cover } from "@/components/site/cover";
-import { InstagramLink, usePhone } from "@/components/site/instagram-link";
+import { InstagramLink, useInsideInstagram, usePhone } from "@/components/site/instagram-link";
 import { site } from "@/content/site";
 import { profileInApp } from "@/features/unlock/instagram-links";
 import type { Mode, State } from "@/features/unlock/unlock";
@@ -29,6 +29,7 @@ type Props = {
 export function Unlock({ mode, pending, viewer, prints, back }: Props) {
   const router = useRouter();
   const phone = usePhone();
+  const inside = useInsideInstagram();
   const [busy, run] = useTransition();
   const [code, setCode] = useState<{ code: string; until: number } | null>(null);
   const [state, setState] = useState<State | null>(pending);
@@ -110,7 +111,7 @@ export function Unlock({ mode, pending, viewer, prints, back }: Props) {
                   <div className="gate-actions"><button type="button" className="button" onClick={start} disabled={busy}>{busy ? "Making a code" : "Get my code"}</button></div>
                 </>
               ) : (
-                <Progress mode={mode} state={state} again={start} busy={busy} shown={code !== null} />
+                <Progress inside={inside} mode={mode} state={state} again={start} busy={busy} shown={code !== null} />
               )}
             </>
           )}
@@ -133,12 +134,24 @@ export function Unlock({ mode, pending, viewer, prints, back }: Props) {
               <p>Your one-time code</p>
               <strong translate="no">{code.code}</strong>
               <Left until={code.until} onEnd={() => setState((s) => (s === "waiting" ? "expired" : s))} />
+              {inside ? (
+                <>
+                  <button type="button" className="button ticket-copy" onClick={copy}>{copied ? "Copied" : "Copy code"}</button>
+                  <ol className="ticket-steps">
+                    <li>Copy the code, then close this page with the button at the top.</li>
+                    <li>On @{site.instagram.handle}, tap Message, paste the code and send it.</li>
+                    <li>Open the link in the club&rsquo;s bio again and tap Unlock. If you follow the club, the albums open.</li>
+                  </ol>
+                  <p className="ticket-hint">Or <InstagramLink to="chat" orWeb={false} onPress={take}>try opening the club in the app</InstagramLink></p>
+                </>
+              ) : (<>
               <div className="ticket-actions">
                 <button type="button" className="button line" onClick={copy}>{copied ? "Copied" : "Copy code"}</button>
                 <InstagramLink to="chat" className="button" onPress={take}>{phone === "iphone" ? "Open Instagram" : "Open Instagram chat"}</InstagramLink>
               </div>
               {phone === "iphone" && <p className="ticket-hint">Tap Message on the club&rsquo;s page and paste the code. Nothing opened? <InstagramLink to="chat" web onPress={take}>Open the chat in this browser</InstagramLink></p>}
               {phone === "android" && <p className="ticket-hint">Nothing opened? <InstagramLink to="chat" web onPress={take}>Open the chat in this browser</InstagramLink> <a href={profileInApp(phone)} onClick={take}>Open the club in the app</a> and tap Message.</p>}
+              </>)}
             </motion.div>
           ) : (
             <motion.div key="crew" className="gate-crew" aria-hidden="true" initial={{ y: 60, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 60, opacity: 0 }} transition={thrown}>
@@ -162,7 +175,7 @@ const news: Record<Exclude<State, "approved" | "claimed">, [title: string, body:
   expired: ["That code ran out", "Codes work once and only for a short while. Get a fresh one."],
 };
 
-function Progress({ mode, state, again, busy, shown }: { mode: Mode; state: State | null; again: () => void; busy: boolean; shown: boolean }) {
+function Progress({ inside, mode, state, again, busy, shown }: { inside: boolean; mode: Mode; state: State | null; again: () => void; busy: boolean; shown: boolean }) {
   const [title, body] = state === "approved" || state === "claimed" ? ["You follow the club", "Opening the albums."] : news[state ?? "waiting"];
   const over = state === "expired" || state === "rejected";
   const lostCode = !shown && state === "waiting";
@@ -171,7 +184,7 @@ function Progress({ mode, state, again, busy, shown }: { mode: Mode; state: Stat
       {!over && <Doodle name={state === "not_following" ? "heart" : "spiral"} weight={7} />}
       <div>
         <h2>{title}</h2>
-        <p>{state === "waiting" && mode === "admin" ? "Send the code to the club. Someone checks it by hand, so you can close this page and come back within a day." : body}</p>
+        <p>{state === "waiting" && mode === "admin" ? "Send the code to the club. Someone checks it by hand, so you can close this page and come back within a day." : state === "waiting" && inside ? "Send the code to the club from its profile, then open the bio link again and tap Unlock." : body}</p>
         {state === "not_following" && <InstagramLink to="profile" className="button">Follow @{site.instagram.handle}</InstagramLink>}
         {(over || lostCode) && <button type="button" className="button" onClick={again} disabled={busy}>Get a fresh code</button>}
       </div>
