@@ -35,3 +35,17 @@ export function instagramLink(place: Place, phone: Phone): { href: string; inApp
   if (phone === "iphone" && place === "chat") return { href: profileInApp(phone), inApp: true };
   return { href: page, inApp: false };
 }
+
+/**
+ * Addresses said to open a chat, none of them documented by Instagram. The page at /try-chat lists them so a real phone
+ * can show which one works. Delete both once one is chosen.
+ */
+export const chatTrials = [
+  web.chat,
+  `https://www.instagram.com/m/${handle}`,
+  intent(web.chat.slice(8), "https", web.chat),
+  `instagram://direct?username=${handle}`,
+  `instagram://direct/new?username=${handle}`,
+  `instagram://direct-thread?username=${handle}`,
+  `instagram://extbrowser/?url=${encodeURIComponent(web.chat)}`,
+];

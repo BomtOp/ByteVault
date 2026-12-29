@@ -136,13 +136,13 @@ export function Unlock({ mode, pending, viewer, prints, back }: Props) {
               <Left until={code.until} onEnd={() => setState((s) => (s === "waiting" ? "expired" : s))} />
               {inside ? (
                 <>
-                  <button type="button" className="button ticket-copy" onClick={copy}>{copied ? "Copied" : "Copy code"}</button>
+                  <InstagramLink to="chat" className="button ticket-copy" orElse={phone ? profileInApp(phone) : undefined} onPress={take}>{phone === "android" ? "Open Byte Club chat" : "Message Byte Club"}</InstagramLink>
                   <ol className="ticket-steps">
-                    <li>Copy the code, then close this page with the button at the top.</li>
-                    <li>On @{site.instagram.handle}, tap Message, paste the code and send it.</li>
+                    <li>Tap the button. It copies your code and opens {phone === "android" ? "the chat" : <>@{site.instagram.handle} in the app. Tap Message there</>}.</li>
+                    <li>Paste the code and send it.</li>
                     <li>Open the link in the club&rsquo;s bio again and tap Unlock. If you follow the club, the albums open.</li>
                   </ol>
-                  <p className="ticket-hint">Or <InstagramLink to="chat" orWeb={false} onPress={take}>try opening the club in the app</InstagramLink></p>
+                  <p className="ticket-hint">Nothing opened? <button type="button" onClick={copy}>{copied ? "Code copied" : "Copy the code"}</button>, close this page and tap Message on the club&rsquo;s profile.</p>
                 </>
               ) : (<>
               <div className="ticket-actions">
@@ -184,7 +184,7 @@ function Progress({ inside, mode, state, again, busy, shown }: { inside: boolean
       {!over && <Doodle name={state === "not_following" ? "heart" : "spiral"} weight={7} />}
       <div>
         <h2>{title}</h2>
-        <p>{state === "waiting" && mode === "admin" ? "Send the code to the club. Someone checks it by hand, so you can close this page and come back within a day." : state === "waiting" && inside ? "Send the code to the club from its profile, then open the bio link again and tap Unlock." : body}</p>
+        <p>{state === "waiting" && mode === "admin" ? "Send the code to the club. Someone checks it by hand, so you can close this page and come back within a day." : state === "waiting" && inside ? "Send the code to the club, then open the bio link again and tap Unlock." : body}</p>
         {state === "not_following" && <InstagramLink to="profile" className="button">Follow @{site.instagram.handle}</InstagramLink>}
         {(over || lostCode) && <button type="button" className="button" onClick={again} disabled={busy}>Get a fresh code</button>}
       </div>

@@ -172,19 +172,21 @@ test("where another app's browser ignores the app link, the chat page opens inst
   await context.close();
 });
 
-test("inside Instagram's own browser, the steps lead to the chat and the code survives closing the page", async ({ browser, baseURL }) => {
+test("inside Instagram's own browser, one button copies the code and heads for the chat, and the code survives closing the page", async ({ browser, baseURL }) => {
   const { viewport, isMobile, hasTouch, userAgent, deviceScaleFactor } = devices["iPhone 15"]!;
   const context = await browser.newContext({ baseURL, viewport, isMobile, hasTouch, deviceScaleFactor, userAgent: `${userAgent} Instagram 400.0.0`, permissions: ["clipboard-read", "clipboard-write"] });
   const page = await context.newPage();
   await page.goto("/unlock");
   await page.getByRole("button", { name: "Get my code" }).click();
   const code = await page.locator(".ticket strong").textContent();
-  await page.getByRole("button", { name: "Copy code" }).click();
-  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(code);
   await expect(page.locator(".ticket-steps li")).toHaveCount(3);
   expect(await sideways(page)).toBe(0);
   if (process.env.SHOTS) await page.waitForTimeout(1200).then(() => page.screenshot({ path: `${process.env.SHOTS}/inside.png`, fullPage: true }));
-  await page.getByRole("link", { name: "try opening the club in the app" }).click();
+  const button = page.getByRole("link", { name: "Message Byte Club" });
+  await expect(button).toHaveAttribute("href", "instagram://user?username=byteclubcse");
+  await button.click();
+  await expect(page.getByRole("button", { name: "Code copied" })).toBeVisible();
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(code);
   await page.waitForTimeout(2000);
   await expect(page).toHaveURL(/\/unlock$/);
   await page.close();
@@ -192,6 +194,18 @@ test("inside Instagram's own browser, the steps lead to the chat and the code su
   await again.goto("/unlock");
   await expect(again.getByRole("heading", { name: "Waiting for your message" })).toBeVisible();
   await context.close();
+});
+
+test("inside Instagram's own browser on Android, the button names the chat itself", async ({ browser, baseURL }) => {
+  const { viewport, isMobile, hasTouch, userAgent } = devices["Pixel 7"]!;
+  const page = await browser.newPage({ baseURL, viewport, isMobile, hasTouch, userAgent: `${userAgent} Instagram 400.0.0` });
+  await page.goto("/unlock");
+  await page.getByRole("button", { name: "Get my code" }).click();
+  await expect(page.getByRole("link", { name: "Open Byte Club chat" })).toHaveAttribute("href", /^intent:\/\/ig\.me\/m\/byteclubcse#Intent;/);
+  expect(await sideways(page)).toBe(0);
+  await page.goto("/try-chat");
+  await expect(page.getByRole("link", { name: /^Try \d$/ })).toHaveCount(7);
+  await page.close();
 });
 
 test("a long album arrives in pages", async ({ page, browser }) => {

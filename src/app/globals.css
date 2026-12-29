@@ -2733,6 +2733,24 @@
     text-align: left;
     line-height: 1.4;
   }
+  .try-chat {
+    max-width: 34rem;
+    margin-inline: auto;
+    padding: 120px 20px 80px;
+  }
+  .try-chat h1 {
+    font-size: 2rem;
+    font-weight: 800;
+    line-height: 1.1;
+  }
+  .try-chat p {
+    margin-top: 14px;
+  }
+  .try-chat ol {
+    display: grid;
+    gap: 14px;
+    margin-top: 28px;
+  }
   .ticket-steps ::marker {
     color: var(--color-yellow);
     font-weight: 700;
@@ -2742,7 +2760,7 @@
     font-size: 0.95rem;
     text-wrap: balance;
   }
-  .ticket-hint a {
+  .ticket-hint :is(a, button) {
     display: inline-block;
     padding-block: 6px;
     text-decoration: underline;
