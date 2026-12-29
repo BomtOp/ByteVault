@@ -151,11 +151,26 @@ for (const [name, start] of [["Pixel 7", "intent://ig.me/m/byteclubcse#Intent;"]
     expect((await button.getAttribute("href"))!.startsWith(start)).toBe(true);
     // An app address in a new tab would leave an empty one behind.
     expect(await button.getAttribute("target")).toBe(start.startsWith("https") ? "_blank" : null);
-    await expect(page.getByRole("link", { name: "Use the website" })).toHaveCount(name === "iPhone 15" ? 1 : 0);
+    await expect(page.getByRole("link", { name: "Open the chat in this browser" })).toHaveCount(name === "Desktop Chrome" ? 0 : 1);
     expect(await sideways(page)).toBe(0);
     if (process.env.SHOTS) await page.waitForTimeout(1200).then(() => page.locator(".ticket").screenshot({ path: `${process.env.SHOTS}/${name.split(" ")[0]}.png` }));
     await page.close();
   });
+
+test("where another app's browser ignores the app link, the chat page opens instead", async ({ browser, baseURL }) => {
+  const { viewport, isMobile, hasTouch, userAgent } = devices["iPhone 15"]!;
+  const context = await browser.newContext({ baseURL, viewport, isMobile, hasTouch, userAgent: `${userAgent} Instagram 400.0.0`, permissions: ["clipboard-read", "clipboard-write"] });
+  const page = await context.newPage();
+  await context.route("https://ig.me/**", (route) => route.fulfill({ contentType: "text/html", body: "<h1>Chat</h1>" }));
+  await page.goto("/unlock");
+  await page.getByRole("button", { name: "Get my code" }).click();
+  const code = await page.locator(".ticket strong").textContent();
+  await page.getByRole("link", { name: "Open Instagram", exact: true }).click();
+  await expect(page.getByRole("button", { name: "Copied" })).toBeVisible();
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(code);
+  await expect(page).toHaveURL("https://ig.me/m/byteclubcse", { timeout: 5000 });
+  await context.close();
+});
 
 test("a long album arrives in pages", async ({ page, browser }) => {
   await fakePictures(page);

@@ -81,6 +81,9 @@ export function Unlock({ mode, pending, viewer, prints, back }: Props) {
     }
   };
 
+  // Leaving for Instagram takes the code along, ready to paste.
+  const take = () => void navigator.clipboard?.writeText(code!.code).then(() => setCopied(true), () => {});
+
   const open = done || viewer;
   return (
     <section className="gate" data-open={open ? "" : undefined}>
@@ -132,10 +135,10 @@ export function Unlock({ mode, pending, viewer, prints, back }: Props) {
               <Left until={code.until} onEnd={() => setState((s) => (s === "waiting" ? "expired" : s))} />
               <div className="ticket-actions">
                 <button type="button" className="button line" onClick={copy}>{copied ? "Copied" : "Copy code"}</button>
-                <InstagramLink to="chat" className="button">{phone === "iphone" ? "Open Instagram" : "Open Instagram chat"}</InstagramLink>
+                <InstagramLink to="chat" className="button" onPress={take}>{phone === "iphone" ? "Open Instagram" : "Open Instagram chat"}</InstagramLink>
               </div>
-              {phone === "iphone" && <p className="ticket-hint">Tap Message on the club&rsquo;s page and paste the code. No app? <InstagramLink to="chat" web>Use the website</InstagramLink></p>}
-              {phone === "android" && <p className="ticket-hint">Got a web page instead? <a href={profileInApp(phone)}>Open the club in the app</a> and tap Message.</p>}
+              {phone === "iphone" && <p className="ticket-hint">Tap Message on the club&rsquo;s page and paste the code. Nothing opened? <InstagramLink to="chat" web onPress={take}>Open the chat in this browser</InstagramLink></p>}
+              {phone === "android" && <p className="ticket-hint">Nothing opened? <InstagramLink to="chat" web onPress={take}>Open the chat in this browser</InstagramLink> <a href={profileInApp(phone)} onClick={take}>Open the club in the app</a> and tap Message.</p>}
             </motion.div>
           ) : (
             <motion.div key="crew" className="gate-crew" aria-hidden="true" initial={{ y: 60, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 60, opacity: 0 }} transition={thrown}>

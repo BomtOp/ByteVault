@@ -12,8 +12,11 @@ export function phoneOf(agent: string, touches = 0): Phone {
   return /iPhone|iPad|iPod/.test(agent) || (/Macintosh/.test(agent) && touches > 1) ? "iphone" : null;
 }
 
+/** A browser built into another app. These often ignore app addresses and new tabs without a word. */
+export const insideApp = (agent: string) => /Instagram|FBAN|FBAV|FB_IAB|; wv\)/.test(agent) || (/iPhone|iPad|iPod/.test(agent) && !/Safari\//.test(agent));
+
 const { handle } = site.instagram;
-const web = { chat: `https://ig.me/m/${handle}`, profile: `https://www.instagram.com/${handle}/` };
+export const web = { chat: `https://ig.me/m/${handle}`, profile: `https://www.instagram.com/${handle}/` };
 export type Place = keyof typeof web;
 const intent = (address: string, scheme: string, page: string) => `intent://${address}#Intent;scheme=${scheme};action=android.intent.action.VIEW;category=android.intent.category.BROWSABLE;package=com.instagram.android;S.browser_fallback_url=${encodeURIComponent(page)};end`;
 
