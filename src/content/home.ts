@@ -14,6 +14,7 @@ export const latestAlbums: Album[] = [
   { id: "ignite-2026-day-2", title: "Ignite", note: "2026, day 2" },
   { id: "ignite-2026-day-1", title: "Ignite", note: "2026, day 1" },
   { id: "ieees-genesis", title: "IEEE's Genesis", note: "2026" },
+  { id: "zenova-2026", title: "Zenova 2K26", note: "11 September" },
   { id: "techno-hunt", title: "Techno Hunt" },
 ];
 
@@ -53,8 +54,9 @@ export const shelves: [Shelf, Shelf, Shelf] = [
   },
 ];
 
-/** The two older groups in the club's own list, in its order. */
+/** Zenova, then the two older groups in the club's own list, in its order. */
 export const glimpses: Album[] = [
+  { id: "zenova-2026", title: "Zenova 2K26" },
   { id: "techcrunch-3-0", title: "TechCrunch 3.0" },
   { id: "academic-excellence", title: "Academic Excellence" },
   { id: "innovex", title: "Innovex" },
