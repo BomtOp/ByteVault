@@ -21,6 +21,7 @@ const rows: Row[] = [
   ["atal-fdp", "ATAL FDP", "workshops", "2026-27", null],
   ["techno-hunt", "Techno Hunt", "competitions", "2026-27", null],
   ["coho-inaugural", "CoHo Inaugural", "campus", "2026-27", null],
+  ["zenova-2026", "Zenova 2K26", "fests", "2026-27", "2026-09-11"],
   ["independence-day", "Independence Day", "campus", "2026-27", "2026-08-15"],
   ["ieee-inauguration", "IEEE Inauguration", "campus", "2026-27", null],
   ["lateral-entry-inauguration-2026", "Inauguration for Lateral Entry Students", "campus", "2026-27", null],

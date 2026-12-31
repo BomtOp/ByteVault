@@ -134,7 +134,7 @@ test("the glimpses can be mixed up, and all of them stay", async ({ page }) => {
   await page.goto("/");
   await scrollScene(page, "glimpses", 0);
   const links = page.locator("#glimpses li a");
-  await expect(links).toHaveCount(16);
+  await expect(links).toHaveCount(17);
   const before = await links.allTextContents();
   await page.getByRole("button", { name: "Mix them up" }).click();
   await expect.poll(() => links.allTextContents()).not.toEqual(before);
