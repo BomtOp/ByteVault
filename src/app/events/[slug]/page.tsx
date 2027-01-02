@@ -68,6 +68,7 @@ export default async function EventPage({ params }: PageProps<"/events/[slug]">)
               <Edge paper="var(--paper-film)" />
               <div className="wrap">
                 <Title id="roll-title" mark={viewer ? "yours." : "peek."}>{viewer ? "The whole roll is yours." : "Take a peek."}</Title>
+                {viewer && total > 0 && <Link href={`/find?album=${album.slug}`} className="button event-find">Find my photos</Link>}
                 {folder && <a href={folder} target="_blank" rel="noopener noreferrer" className="button event-drive">Open in Google Drive</a>}
                 {total ? <Roll slug={album.slug} title={album.title} total={total} first={first} /> : <p className="lead">This album&rsquo;s photos haven&rsquo;t been added to the site yet.</p>}
               </div>

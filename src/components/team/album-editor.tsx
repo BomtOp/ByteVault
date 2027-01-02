@@ -6,6 +6,7 @@ import type { Note } from "@/app/team/actions";
 import { markPhoto, publish, readPhotos, saveAlbum } from "@/app/team/albums/actions";
 import { categories } from "@/features/gallery/album";
 import type { TeamAlbum } from "@/server/team";
+import { FaceDesk } from "./face-desk";
 import { Said } from "./said";
 
 const page = 60;
@@ -70,6 +71,8 @@ export function AlbumEditor({ album, from }: { album: TeamAlbum; from: number })
         <button className="button" disabled={saving}>{saving ? "Saving" : "Save details"}</button>
         <Said note={saved} />
       </form>
+
+      {album.photoCount > 0 && <FaceDesk slug={album.slug} />}
 
       {album.photoCount > 0 && (
         <section aria-labelledby="public-photos">

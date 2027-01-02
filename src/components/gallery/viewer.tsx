@@ -23,6 +23,8 @@ type Props = {
   src?: (id: string, width: 640 | 1600) => string;
   noun?: string;
   shape?: Box;
+  /** Saves the photograph as it came off the camera, for people who have unlocked. */
+  original?: boolean;
 };
 
 const photoSrc = (id: string, width: number) => `/photos/${id}?w=${width}`;
@@ -44,7 +46,7 @@ type Hand = {
  * One photograph at a time, grown out of its small picture. Swipe or use the arrow keys to move, pinch or
  * double-tap to look closer, and drag it away or press Escape to put it back. Everything can be caught mid-way.
  */
-export function Viewer({ photos, title, at, total, thumb, onMove, onStay, onClose, src = photoSrc, noun = "photo", shape }: Props) {
+export function Viewer({ photos, title, at, total, thumb, onMove, onStay, onClose, src = photoSrc, noun = "photo", shape, original }: Props) {
   const box = useRef<HTMLDialogElement>(null);
   const still = useStill();
   const [room, setRoom] = useState<Box>({ width: 0, height: 0 });
@@ -340,7 +342,7 @@ export function Viewer({ photos, title, at, total, thumb, onMove, onStay, onClos
         <div className="viewer-bar">
           <span aria-live="polite">{at + 1} of {total}</span>
           <button type="button" className="button small" aria-pressed={near} onClick={() => (near ? settle() : zoomTo(tapped))}>Zoom</button>
-          {noun === "photo" && <a href={`/photos/${photo.id}?w=1600&save`} className="button small" download>Save</a>}
+          {noun === "photo" && <a href={`/photos/${photo.id}?${original ? "original" : "w=1600&save"}`} className="button small" download>{original ? "Save full size" : "Save"}</a>}
           <button type="button" className="button small" onClick={close}>Close</button>
         </div>
         <button type="button" className="viewer-step is-back" aria-label={`Previous ${noun}`} disabled={at === 0} onClick={() => go(-1)}><Chevron /></button>

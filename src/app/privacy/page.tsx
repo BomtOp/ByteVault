@@ -16,7 +16,7 @@ export default function PrivacyPage() {
         <article className="wrap plain">
           <h1 className="title">Privacy</h1>
           <p className="lead">{site.name} is the photo archive of {site.club}, the CSE media club at {site.college}, {site.city}. You can look around without telling us anything. We only keep details when you unlock the albums.</p>
-          <p>Last changed 25 December 2026.</p>
+          <p>Last changed 2 January 2027.</p>
 
           <h2>What we keep when you unlock</h2>
           <ul>
@@ -39,6 +39,15 @@ export default function PrivacyPage() {
 
           <h2>Who handles it</h2>
           <p>The club&rsquo;s admins, and the companies that run the site for us: Vercel serves the pages, Supabase stores the details, Google Drive stores the photographs, and Meta runs Instagram.</p>
+
+          <h2 id="faces">Finding your photographs by face</h2>
+          <p>People who have unlocked the albums can take a selfie to find the photographs they are in.</p>
+          <ul>
+            <li><strong>Your selfie stays on your device.</strong> Your browser turns the face in it into 128 numbers and sends only those. We compare them once and don&rsquo;t keep them.</li>
+            <li><strong>Faces in the albums are kept as numbers too</strong>, so that they can be compared. They carry no name, aren&rsquo;t shown to anyone and aren&rsquo;t used for anything else. They go when the photograph goes.</li>
+            <li><strong>We note when you searched</strong>, to limit it to 40 searches a day. The note goes within about two days.</li>
+          </ul>
+          <p>Use it only for your own face. If you don&rsquo;t want to be found this way, <InstagramLink to="chat">message the club on Instagram</InstagramLink> with the album and photograph you are in, and we&rsquo;ll take your face out of the search.</p>
 
           <h2>Photographs of you</h2>
           <p>If you are in a photograph and want it taken down, <InstagramLink to="chat">message the club on Instagram</InstagramLink> with the album&rsquo;s name and which photograph it is.</p>

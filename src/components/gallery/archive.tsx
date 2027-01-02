@@ -47,6 +47,7 @@ export function Archive({ albums, start }: { albums: Album[]; start: ArchiveQuer
               {Object.entries(sorts).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
             </select>
           </form>
+          <Link href="/find" className="button archive-find">Find my photos by face</Link>
           {chips("Academic year", query.year, years, (year) => change({ year }))}
           {chips("Kind of event", query.category, kinds.map((value) => ({ value, label: categories[value] })), (category) => change({ category }))}
         </div>

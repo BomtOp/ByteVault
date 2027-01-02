@@ -85,6 +85,19 @@ export async function fetchPicture(id: string, width: Width, get: Get = fetch, a
   return (account && (await closedPicture(account, id, width, get).catch(() => null))) || openPicture(id, width, get);
 }
 
+/**
+ * The photograph as it came off the camera. An open file is fetched from Google by the visitor's own browser, because
+ * originals are large; a closed one comes through here. Only for people who have unlocked.
+ */
+export async function fetchOriginal(id: string, get: Get = fetch, account = readAccount()): Promise<Response | string | null> {
+  if (account) {
+    const url = `https://www.googleapis.com/drive/v3/files/${encodeURIComponent(id)}?alt=media&supportsAllDrives=true`;
+    const answer = await get(url, { headers: { Authorization: `Bearer ${await tokenFor(account, get)}` }, ...patience(50_000) }).catch(() => null);
+    if (answer?.ok && answer.headers.get("content-type")?.startsWith("image/")) return answer;
+  }
+  return (await openPicture(id, 640, get)) ? `https://drive.google.com/uc?export=download&id=${encodeURIComponent(id)}` : null;
+}
+
 const isPhoto = (name: string) => /\.(jpe?g|png|heic)$/i.test(name);
 const byName = new Intl.Collator("en", { numeric: true });
 type File = { id: string; name: string; isFolder?: boolean };
