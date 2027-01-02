@@ -8,11 +8,12 @@
 import { createServer } from "node:http";
 import { readdir, readFile } from "node:fs/promises";
 import { PGlite } from "@electric-sql/pglite";
+import { vector } from "@electric-sql/pglite-pgvector";
 
 const migrations = new URL("../supabase/migrations/", import.meta.url);
 
 export async function openDatabase() {
-  const pg = new PGlite();
+  const pg = new PGlite({ extensions: { vector } });
   await pg.exec("create role anon; create role authenticated; create role service_role bypassrls; grant usage on schema public to service_role, anon, authenticated;");
   for (const file of (await readdir(migrations)).sort()) await pg.exec(await readFile(new URL(file, migrations), "utf8"));
   /** Calls a function the way the site does: by name, as service_role. */

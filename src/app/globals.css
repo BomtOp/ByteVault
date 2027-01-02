@@ -2400,6 +2400,64 @@
     background: var(--color-ink);
     color: #fff;
   }
+  .event-find {
+    margin: 24px 12px 0 0;
+  }
+  .archive-find {
+    margin-top: 20px;
+  }
+  .find {
+    --mark: var(--color-red);
+    min-height: 100svh;
+    padding-block: clamp(120px, 13vw, 190px) var(--space);
+    background: var(--paper-unlock);
+  }
+  .find .button {
+    margin-top: 24px;
+  }
+  .find .button:disabled {
+    opacity: 0.45;
+    cursor: default;
+  }
+  .find-agree {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    max-width: 640px;
+    margin-top: 24px;
+  }
+  .find-agree input {
+    flex: none;
+    width: 24px;
+    height: 24px;
+    accent-color: var(--color-purple);
+  }
+  .find-agree a {
+    text-decoration: underline;
+  }
+  .find-camera video {
+    width: min(100%, 560px);
+    aspect-ratio: 4 / 3;
+    margin-top: 28px;
+    border-radius: 20px;
+    background: var(--color-ink);
+    object-fit: cover;
+    transform: scaleX(-1);
+  }
+  .find-problem:not(:empty) {
+    max-width: 640px;
+    margin-top: 20px;
+    font-weight: 650;
+  }
+  .find-from {
+    margin-top: 4px;
+    font-size: 0.9rem;
+    font-weight: 600;
+  }
+  .find-maybe {
+    margin-top: 64px;
+    font-size: clamp(1.8rem, 4vw, 3rem);
+  }
   .roll-five {
     grid-template-columns: repeat(4, 1fr);
   }
