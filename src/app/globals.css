@@ -2893,11 +2893,12 @@
   }
   .desk-new {
     display: flex;
+    flex-wrap: wrap;
     align-items: end;
     gap: 10px;
   }
   .desk-new label {
-    flex: 1;
+    flex: 1 1 180px;
     min-width: 0;
   }
   .desk form.desk-new > .button {
@@ -3025,5 +3026,29 @@
   ::view-transition-old(*),
   ::view-transition-new(*) {
     animation: none !important;
+  }
+}
+@layer components {
+  .desk input[type="file"] {
+    padding-block: 12px;
+  }
+  .desk-step {
+    display: grid;
+    gap: 6px;
+    margin-top: 16px;
+    font-weight: 650;
+  }
+  .desk-step progress {
+    width: 100%;
+    height: 14px;
+    accent-color: var(--color-purple);
+  }
+  .desk-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .desk-row .is-plain {
+    background: #fff;
   }
 }

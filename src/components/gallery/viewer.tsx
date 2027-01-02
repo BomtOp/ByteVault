@@ -19,7 +19,13 @@ type Props = {
   /** It was caught on the way out and stays after all. */
   onStay: () => void;
   onClose: () => void;
+  /** For pictures that aren't an album's: where they are, what they are called, and the shape they all have. */
+  src?: (id: string, width: 640 | 1600) => string;
+  noun?: string;
+  shape?: Box;
 };
+
+const photoSrc = (id: string, width: number) => `/photos/${id}?w=${width}`;
 
 const spring = { type: "spring", bounce: 0, duration: 0.4 } as const;
 const [closest, tapped, gap] = [4, 2.5, 24];
@@ -38,7 +44,7 @@ type Hand = {
  * One photograph at a time, grown out of its small picture. Swipe or use the arrow keys to move, pinch or
  * double-tap to look closer, and drag it away or press Escape to put it back. Everything can be caught mid-way.
  */
-export function Viewer({ photos, title, at, total, thumb, onMove, onStay, onClose }: Props) {
+export function Viewer({ photos, title, at, total, thumb, onMove, onStay, onClose, src = photoSrc, noun = "photo", shape }: Props) {
   const box = useRef<HTMLDialogElement>(null);
   const still = useStill();
   const [room, setRoom] = useState<Box>({ width: 0, height: 0 });
@@ -58,7 +64,7 @@ export function Viewer({ photos, title, at, total, thumb, onMove, onStay, onClos
 
   const photo = photos[at]!;
   const stage = { width: Math.max(1, room.width - 32), height: Math.max(1, room.height - 96) };
-  const sizeOf = (id: string): Box => fit(shapes[id] ?? { width: 3, height: 2 }, stage);
+  const sizeOf = (id: string): Box => fit(shapes[id] ?? shape ?? { width: 3, height: 2 }, stage);
   const size = sizeOf(photo.id);
   const page = room.width + gap;
   const now = useRef({ at, size, page, room });
@@ -315,7 +321,7 @@ export function Viewer({ photos, title, at, total, thumb, onMove, onStay, onClos
   };
 
   return (
-    <dialog ref={box} className="viewer" aria-label={`${title}, photo ${at + 1} of ${total}`} onCancel={(e) => { e.preventDefault(); close(); }} onClose={(e) => { if (!leaving.current && !e.currentTarget.open) onClose(); }}>
+    <dialog ref={box} className="viewer" aria-label={`${title}, ${noun} ${at + 1} of ${total}`} onCancel={(e) => { e.preventDefault(); close(); }} onClose={(e) => { if (!leaving.current && !e.currentTarget.open) onClose(); }}>
       <motion.i className="viewer-back" style={{ opacity: dark }} />
       <motion.div className="viewer-stage" style={{ x: row }} onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerUp} onPointerCancel={onPointerUp} data-near={near ? "" : undefined}>
         {room.width > 0 && [at - 1, at, at + 1].map((i) => {
@@ -324,7 +330,7 @@ export function Viewer({ photos, title, at, total, thumb, onMove, onStay, onClos
           return (
             <div key={p.id} className="viewer-slide" style={{ left: (i - at) * page, width: room.width }} aria-hidden={i !== at}>
               <motion.div className="viewer-photo" style={{ ...sizeOf(p.id), ...(i === at ? { transform: place, clipPath: cut, opacity: seen } : { transform: "none", clipPath: "none", opacity: 1 }) }}>
-                <Picture photo={p} alt={p.alt || `Photo ${i + 1} from ${title}`} learn={learn} />
+                <Picture photo={p} src={src} noun={noun} alt={p.alt || `${noun === "photo" ? "Photo" : "Page"} ${i + 1} from ${title}`} learn={learn} />
               </motion.div>
             </div>
           );
@@ -334,27 +340,26 @@ export function Viewer({ photos, title, at, total, thumb, onMove, onStay, onClos
         <div className="viewer-bar">
           <span aria-live="polite">{at + 1} of {total}</span>
           <button type="button" className="button small" aria-pressed={near} onClick={() => (near ? settle() : zoomTo(tapped))}>Zoom</button>
-          <a href={`/photos/${photo.id}?w=1600&save`} className="button small" download>Save</a>
+          {noun === "photo" && <a href={`/photos/${photo.id}?w=1600&save`} className="button small" download>Save</a>}
           <button type="button" className="button small" onClick={close}>Close</button>
         </div>
-        <button type="button" className="viewer-step is-back" aria-label="Previous photo" disabled={at === 0} onClick={() => go(-1)}><Chevron /></button>
-        <button type="button" className="viewer-step" aria-label="Next photo" disabled={at === photos.length - 1} onClick={() => go(1)}><Chevron /></button>
+        <button type="button" className="viewer-step is-back" aria-label={`Previous ${noun}`} disabled={at === 0} onClick={() => go(-1)}><Chevron /></button>
+        <button type="button" className="viewer-step" aria-label={`Next ${noun}`} disabled={at === photos.length - 1} onClick={() => go(1)}><Chevron /></button>
       </motion.div>
     </dialog>
   );
 }
 
 /** The small copy is already on the device, so it shows at once and the sharp one arrives over it. */
-function Picture({ photo, alt, learn }: { photo: Photo; alt: string; learn: (id: string, img: HTMLImageElement | null) => void }) {
+function Picture({ photo, src, noun, alt, learn }: { photo: Photo; src: (id: string, width: 640 | 1600) => string; noun: string; alt: string; learn: (id: string, img: HTMLImageElement | null) => void }) {
   const [state, setState] = useState<"wait" | "sharp" | "lost">("wait");
-  const src = `/photos/${photo.id}?w=`;
   return (
     <>
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={`${src}640`} alt="" draggable={false} ref={(img) => { if (img?.complete) learn(photo.id, img); }} onLoad={(e) => learn(photo.id, e.currentTarget)} />
-      {state === "lost" ? <p className="viewer-lost" role="status">The full-size photo didn&rsquo;t load</p> : (
+      <img src={src(photo.id, 640)} alt="" draggable={false} ref={(img) => { if (img?.complete) learn(photo.id, img); }} onLoad={(e) => learn(photo.id, e.currentTarget)} />
+      {state === "lost" ? <p className="viewer-lost" role="status">The full-size {noun} didn&rsquo;t load</p> : (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={`${src}1600`} alt={alt} draggable={false} data-ready={state === "sharp" ? "" : undefined} ref={(img) => { if (img?.complete && img.naturalWidth) setState("sharp"); }} onLoad={() => setState("sharp")} onError={() => setState("lost")} />
+        <img src={src(photo.id, 1600)} alt={alt} draggable={false} data-ready={state === "sharp" ? "" : undefined} ref={(img) => { if (img?.complete && img.naturalWidth) setState("sharp"); }} onLoad={() => setState("sharp")} onError={() => setState("lost")} />
       )}
     </>
   );

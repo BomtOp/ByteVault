@@ -31,15 +31,34 @@ export async function openDatabase() {
 
 export async function serveDatabase(port, key, setUp) {
   const { pg, call } = await openDatabase();
-  await setUp?.(pg);
+  /** Stands in for the private storage bucket: path to picture. */
+  const files = new Map();
+  await setUp?.(pg, files);
   const users = new Map([["admin@example.com", ["admin-password", "00000000-0000-4000-8000-000000000001"]], ["member@example.com", ["member-password", "00000000-0000-4000-8000-000000000002"]]]);
   const server = createServer(async (req, res) => {
     const send = (status, body) => res.writeHead(status, { "Content-Type": "application/json" }).end(JSON.stringify(body));
     try {
+      const parts = [];
+      // The browser sends pictures here itself, with a signed address instead of the key.
+      const sent = /^\/storage\/v1\/object\/upload\/sign\/newsletter\/([\w/-]+)\?token=local$/.exec(req.url ?? "")?.[1];
+      if (sent && req.method !== "POST") {
+        res.setHeader("Access-Control-Allow-Origin", "*").setHeader("Access-Control-Allow-Headers", "*").setHeader("Access-Control-Allow-Methods", "PUT");
+        for await (const part of req) parts.push(part);
+        if (req.method === "PUT") files.set(sent, { type: req.headers["content-type"], body: Buffer.concat(parts) });
+        return send(200, {});
+      }
       if (req.headers.apikey !== key) return send(401, {});
-      let raw = "";
-      for await (const part of req) raw += part;
+      for await (const part of req) parts.push(part);
+      const raw = Buffer.concat(parts).toString();
+      const [, does, path] = /^\/storage\/v1\/object\/(?:(upload\/sign|list|authenticated)\/)?newsletter\/?(.*)$/.exec(req.url ?? "") ?? [];
+      if (does === "authenticated") {
+        const file = files.get(path);
+        return file ? res.writeHead(200, { "Content-Type": file.type }).end(file.body) : send(400, {});
+      }
       const body = JSON.parse(raw || "{}");
+      if (does === "upload/sign") return send(200, { url: `/object/upload/sign/newsletter/${path}?token=local` });
+      if (does === "list") return send(200, [...files.keys()].filter((f) => f.startsWith(`${body.prefix}/`)).map((f) => ({ name: f.slice(body.prefix.length + 1) })));
+      if (path === "" && req.method === "DELETE") return send(200, body.prefixes.filter((f) => files.delete(f)));
       if (req.url === "/auth/v1/token?grant_type=password") {
         const [password, id] = users.get(body.email) ?? [];
         return password && password === body.password ? send(200, { user: { id } }) : send(400, {});
@@ -58,7 +77,7 @@ export async function serveDatabase(port, key, setUp) {
 }
 
 /** Made-up rows. The Drive ids are not real, so photos fail to load and only their places show. */
-export async function addSamples(pg) {
+export async function addSamples(pg, files) {
   const fake = (n) => `sample-file-that-does-not-exist-${String(n).padStart(2, "0")}`;
   await pg.exec(`insert into archive.team values ('00000000-0000-4000-8000-000000000001', 'Sample admin', 'admin'), ('00000000-0000-4000-8000-000000000002', 'Sample member', 'member')`);
   const albums = [["celestia", "Celestia", "fests", null, "02"], ["ignite-2026-day-1", "Ignite, day 1", "fests", "2026-27", "07"], ["aws-event", "AWS Event", "workshops", "2026-27", "08"]];
@@ -69,6 +88,14 @@ export async function addSamples(pg) {
   await pg.exec("update archive.albums set drive_folder_id = 'sample-folder-that-does-not-exist' where slug = 'aws-event'");
   await pg.exec(`insert into archive.albums (slug, title, frame, position) values ('farewell', 'Farewell', '03', 9);
     insert into archive.photos (album_id, drive_id, position) select id, 'sample-hidden-file-that-is-not-real-' || n, n from archive.albums, generate_series(1, 70) n where slug = 'farewell'`);
+  const pages = Array.from({ length: 40 }, (_, i) => ({ title: `Sample page ${i + 1}`, text: `Sample page ${i + 1} ${i === 11 ? "Asha Kiran won the sample prize" : ""}` }));
+  const chapters = [{ page: 2, title: "Messages", note: "A few words first" }, { page: 4, title: "Staff corner", note: "" }, { page: 10, title: "Highlights", note: "" }, { page: 20, title: "Students", note: "" }, { page: 30, title: "Celebrations", note: "" }];
+  const version = "00000000-0000-4000-8000-0000000000aa";
+  await pg.query("insert into archive.issues (slug, name, edition, label, chapters, position) values ('sample-december-2026', 'Sample', 'The sample edition', 'December 2026', $1, 1)", [JSON.stringify(chapters)]);
+  await pg.query("insert into archive.issue_files (id, issue_id, width, height, pages, ready) select $1, id, 1600, 2263, $2, true from archive.issues", [version, JSON.stringify(pages)]);
+  await pg.query("update archive.issues set live = $1, published = true", [version]);
+  const body = await readFile(new URL("../public/crew/bit.webp", import.meta.url));
+  for (const [i] of pages.entries()) for (const w of [640, 1600]) files?.set(`${version}/${i + 1}-${w}`, { type: "image/webp", body });
 }
 
 if (import.meta.main ?? process.argv[1] === new URL(import.meta.url).pathname) {
