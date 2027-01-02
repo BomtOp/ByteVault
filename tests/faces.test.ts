@@ -75,7 +75,7 @@ group("searching by face", async () => {
     expect(await call("store_faces", { p_token_hash: "asha", p_id: ids[0], p_faces: [] })).toBe(false);
     expect(await call("unread_faces", { p_token_hash: "team", p_slug: "one" })).toMatchObject({ left: 2, ids: ids.slice(0, 2) });
     // Two faces in the first, a lookalike in the second, the same person in another album and in a hidden one.
-    const faces = [[made(0), made(1)], [made(0, 2.15)], [made(0, 0.2)], [], [made(0)], []];
+    const faces = [[made(0), made(1)], [made(0, 2)], [made(0, 0.2)], [], [made(0)], []];
     for (const [i, f] of faces.entries()) if (i !== 3) expect(await call("store_faces", { p_token_hash: "team", p_id: ids[i], p_faces: JSON.stringify(f) })).toBe(true);
     expect(await call("unread_faces", { p_token_hash: "team", p_slug: "one" })).toMatchObject({ left: 0 });
   });
