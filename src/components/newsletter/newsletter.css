@@ -14,6 +14,8 @@
   display: block;
   width: 100%;
   height: auto;
+  /* A page of another shape fits inside the issue's own, so rows and turning pages stay in line. */
+  object-fit: contain;
   background: var(--n-cream);
 }
 .issue-sheet.is-lost {
@@ -177,16 +179,39 @@
   gap: 10px 24px;
   padding-block: 2svh max(3svh, env(safe-area-inset-bottom));
 }
-.opening-foot > p {
+.opening-issues p,
+.opening-issues a {
   padding: 8px 18px;
   background: var(--n-black);
   color: #fff;
   font-weight: 650;
   clip-path: var(--torn);
 }
-.opening-foot > div {
+.opening-foot > div,
+.opening-issues nav {
   display: flex;
+  flex-wrap: wrap;
   gap: 10px;
+}
+.opening-issues a {
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  background: #fff;
+  color: var(--n-black);
+  transition: transform 160ms ease-out;
+}
+.opening-issues p {
+  align-content: center;
+  min-height: 44px;
+}
+.opening-issues a:active {
+  transform: scale(0.96);
+}
+.opening-issues a:hover {
+  @media (hover: hover) {
+    background: var(--n-yellow);
+  }
 }
 
 /* ---- what's inside ---- */
@@ -620,6 +645,15 @@
   .opening-foot {
     justify-content: center;
     text-align: center;
+  }
+  .opening-foot > div,
+  .opening-issues nav {
+    justify-content: center;
+  }
+  .opening-issues p,
+  .opening-issues a {
+    padding-inline: 13px;
+    font-size: 0.88rem;
   }
   .wall-3d {
     grid-template-columns: repeat(4, 40vw);

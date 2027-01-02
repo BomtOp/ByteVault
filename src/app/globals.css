@@ -1826,14 +1826,33 @@
 @layer components {
   @media (max-width: 760px) {
     .nav-insta:not(.nav-albums),
-    .nav-link[href="#latest"] {
+    .nav-link[href="#latest"],
+    .nav-link[href="#years"] {
       display: none;
     }
     .nav-albums {
       padding-inline: 14px;
     }
+    /* Narrow phones: one row, by drawing everything in a little. */
+    @media (max-width: 400px) {
+      .nav .nav-bar {
+        gap: 2px;
+        padding-inline: 13px 6px;
+      }
+      .nav-name {
+        font-size: 1.15rem;
+      }
+      .nav-link {
+        padding-inline: 6px;
+        font-size: 0.88rem;
+      }
+      .nav-albums {
+        padding-inline: 12px;
+        font-size: 0.88rem;
+      }
+    }
     @media (max-width: 350px) {
-      .nav-link[href="#years"] {
+      .nav-link[href$="unlock"] {
         display: none;
       }
     }
