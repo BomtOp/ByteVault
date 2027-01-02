@@ -27,7 +27,7 @@ export function IssueView({ issue, others }: { issue: Issue; others: Issue[] }) 
       <main className={`page newsletter ${poster.variable}`}>
         {/* A new upload starts the page afresh. */}
         <Reader key={issue.version} issue={issue}>
-          <Opening issue={issue} />
+          <Opening issue={issue} others={others} />
           <Contents issue={issue} parts={parts} />
           {parts.map((part, i) => <Chapter key={part.page} issue={issue} part={part} number={i + 1} move={moves[i]!} tone={tones[i % tones.length]!} />)}
           <Finder issue={issue} parts={parts} />

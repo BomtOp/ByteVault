@@ -65,9 +65,12 @@ export function movesFor(parts: Part[]): Move[] {
 }
 
 type Piece = { text: string; size: number };
-/** The biggest words on a page, which are its heading. Page numbers and other bare numbers don't count. */
+/** PDFs can hold null characters and halves of emoji, and the database refuses both. */
+export const storable = (text: string, most: number) => text.replace(/\p{Cc}+/gu, " ").slice(0, most).replace(/\p{Cs}/gu, "").trim();
+
+/** The biggest words on a page, which are its heading. Bare numbers don't count, nor do the loose letters of curved lettering. */
 export function headingIn(pieces: Piece[]): string {
-  const words = pieces.filter((p) => /\p{L}/u.test(p.text));
+  const words = pieces.filter((p) => /\p{L}.*\p{L}/u.test(p.text));
   const biggest = Math.max(0, ...words.map((p) => p.size));
   return words.filter((p) => p.size > biggest * 0.72).map((p) => p.text.trim()).join(" ").replace(/\s+/g, " ").slice(0, 80).trim();
 }

@@ -91,11 +91,16 @@ export async function addSamples(pg, files) {
   const pages = Array.from({ length: 40 }, (_, i) => ({ title: `Sample page ${i + 1}`, text: `Sample page ${i + 1} ${i === 11 ? "Asha Kiran won the sample prize" : ""}` }));
   const chapters = [{ page: 2, title: "Messages", note: "A few words first" }, { page: 4, title: "Staff corner", note: "" }, { page: 10, title: "Highlights", note: "" }, { page: 20, title: "Students", note: "" }, { page: 30, title: "Celebrations", note: "" }];
   const version = "00000000-0000-4000-8000-0000000000aa";
-  await pg.query("insert into archive.issues (slug, name, edition, label, chapters, position) values ('sample-december-2026', 'Sample', 'The sample edition', 'December 2026', $1, 1)", [JSON.stringify(chapters)]);
+  await pg.query("insert into archive.issues (slug, name, edition, label, chapters, position) values ('sample-december-2026', 'Sample', 'The sample edition', 'December 2026', $1, 2)", [JSON.stringify(chapters)]);
   await pg.query("insert into archive.issue_files (id, issue_id, width, height, pages, ready) select $1, id, 1600, 2263, $2, true from archive.issues", [version, JSON.stringify(pages)]);
   await pg.query("update archive.issues set live = $1, published = true", [version]);
+  const early = "00000000-0000-4000-8000-0000000000bb";
+  await pg.exec("insert into archive.issues (slug, name, label, position) values ('sample-june-2026', 'Early', 'June 2026', 1)");
+  await pg.query("insert into archive.issue_files (id, issue_id, width, height, pages, ready) select $1, id, 1600, 2263, $2, true from archive.issues where slug = 'sample-june-2026'", [early, JSON.stringify(pages.slice(0, 9))]);
+  await pg.query("update archive.issues set live = $1, published = true where slug = 'sample-june-2026'", [early]);
   const body = await readFile(new URL("../public/crew/bit.webp", import.meta.url));
   for (const [i] of pages.entries()) for (const w of [640, 1600]) files?.set(`${version}/${i + 1}-${w}`, { type: "image/webp", body });
+  for (let n = 1; n <= 9; n++) for (const w of [640, 1600]) files?.set(`${early}/${n}-${w}`, { type: "image/webp", body });
 }
 
 if (import.meta.main ?? process.argv[1] === new URL(import.meta.url).pathname) {

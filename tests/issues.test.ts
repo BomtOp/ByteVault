@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { headingIn, movesFor, partsOf, readChapters, search, spread, writeChapters } from "@/features/issues/issue";
+import { headingIn, movesFor, partsOf, readChapters, search, spread, storable, writeChapters } from "@/features/issues/issue";
 import { openDatabase } from "../scripts/local-db.mjs";
 
 describe("an issue", () => {
@@ -29,6 +29,11 @@ describe("an issue", () => {
   it("takes the biggest words as a page's heading, not its numbers", () => {
     expect(headingIn([{ text: "30", size: 279 }, { text: "SIX MONTHS", size: 52 }, { text: "IN NUMBERS", size: 50 }, { text: "small print", size: 10 }])).toBe("SIX MONTHS IN NUMBERS");
     expect(headingIn([])).toBe("");
+    expect(headingIn([..."MILESTONE"].map((text) => ({ text, size: 60 })).concat({ text: "About the event", size: 20 }))).toBe("About the event");
+  });
+  it("drops what the database can't store from a PDF's words", () => {
+    expect(storable("Tech\u0000Crunch \ud83d", 80)).toBe("Tech Crunch");
+    expect(storable("ab\u{1f600}", 3)).toBe("ab");
   });
   it("finds names in any case, in any order", () => {
     const texts = ["Nothing here", "On stage, Asha Kiran won the prize"];

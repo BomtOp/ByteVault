@@ -1,6 +1,7 @@
 "use client";
 
 import { motion, useMotionValue, useScroll, useSpring, useTransform, type MotionValue } from "motion/react";
+import Link from "next/link";
 import { useRef, type PointerEvent } from "react";
 import { spread, type Issue } from "@/features/issues/issue";
 import { between } from "@/lib/motion";
@@ -31,7 +32,7 @@ function Flyer({ issue, page, i, progress }: { issue: Issue; page: number; i: nu
 }
 
 /** The cover, with the whole issue bursting out from behind it as you scroll. */
-export function Opening({ issue }: { issue: Issue }) {
+export function Opening({ issue, others }: { issue: Issue; others: Issue[] }) {
   const scene = useRef<HTMLElement>(null);
   const cover = useRef<HTMLButtonElement>(null);
   const still = useStill();
@@ -68,7 +69,15 @@ export function Opening({ issue }: { issue: Issue }) {
           </motion.button>
         </div>
         <div className="wrap opening-foot">
-          <p>{[issue.label, `${issue.titles.length} pages`].filter(Boolean).join(", ")}</p>
+          <div className="opening-issues">
+            <p>{[issue.label, `${issue.titles.length} pages`].filter(Boolean).join(", ")}</p>
+            {others.length > 0 && (
+              <nav aria-label="Other issues">
+                {others.slice(0, 2).map((o) => <Link key={o.slug} href={`/newsletter/${o.slug}`}>{o.label ?? o.edition ?? o.name}</Link>)}
+                {others.length > 2 && <a href="#others-title">All issues</a>}
+              </nav>
+            )}
+          </div>
           <div>
             <ReadButton page={1}>Read it</ReadButton>
             <a href="#find" className="button is-paper">Find a name</a>

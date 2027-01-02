@@ -9,8 +9,11 @@ import { settle } from "@/lib/motion";
 const links = [
   ["latest", "Latest"],
   ["years", "Years"],
+  ["newsletter", "Newsletter"],
   ["unlock", "Unlock"],
 ] as const;
+/** The newsletter has a page of its own, so its link leads there and not down this one. */
+const hrefOf = (id: string) => (id === "newsletter" ? "/newsletter" : `#${id}`);
 
 export function Nav() {
   const { scrollYProgress } = useScroll();
@@ -28,10 +31,10 @@ export function Nav() {
         </a>
         <nav aria-label="Sections">
           {links.map(([id, label]) => (
-            <a key={id} href={`#${id}`} className="nav-link" aria-current={here === id ? "true" : undefined}>
+            <Link key={id} href={hrefOf(id)} className="nav-link" aria-current={here === id ? "true" : undefined}>
               {here === id && <motion.i layoutId="nav-here" transition={settle} />}
               <span>{label}</span>
-            </a>
+            </Link>
           ))}
         </nav>
         <Link href="/archive" className="button small nav-insta nav-albums">

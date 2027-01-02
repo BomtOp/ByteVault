@@ -3,7 +3,7 @@
 import { revalidatePath, updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { addressFor } from "@/features/gallery/details";
-import { pictureName, readChapters } from "@/features/issues/issue";
+import { pictureName, readChapters, storable } from "@/features/issues/issue";
 import { widths } from "@/server/drive";
 import { deleteFolder, namesIn, uploadAddress } from "@/server/storage";
 import { asTeam } from "@/server/team";
@@ -62,7 +62,7 @@ export async function saveIssue(slug: string, _: Note, form: FormData): Promise<
 export async function startUpload(slug: string, width: number, height: number, pages: { title: string; text: string }[]): Promise<string | null> {
   const size = (n: unknown) => Number.isInteger(n) && (n as number) > 0 && (n as number) <= 10_000;
   if (!size(width) || !size(height) || !Array.isArray(pages) || !pages.length || pages.length > 400) return null;
-  const clean = pages.map((p) => ({ title: String(p.title).slice(0, 80), text: String(p.text).slice(0, 8000) }));
+  const clean = pages.map((p) => ({ title: storable(String(p.title), 80), text: storable(String(p.text), 8000) }));
   return asTeam<string>("start_issue_files", { p_slug: slug, p_width: width, p_height: height, p_pages: clean });
 }
 

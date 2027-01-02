@@ -35,8 +35,19 @@ test("with less motion the newsletter holds still and every page is there", asyn
 
 test("the home page leads to the newsletter", async ({ page }) => {
   await page.goto("/");
+  await page.locator(".nav-bar").getByRole("link", { name: "Newsletter" }).click();
+  await expect(page).toHaveURL("/newsletter");
+  await page.goBack();
   await page.getByRole("link", { name: "Read the newsletter" }).click();
   await expect(page).toHaveURL("/newsletter");
+});
+
+test("an earlier issue is one tap from the newest", async ({ page }) => {
+  await page.goto("/newsletter");
+  await page.getByRole("navigation", { name: "Other issues" }).getByRole("link", { name: "June 2026" }).click();
+  await expect(page).toHaveURL("/newsletter/sample-june-2026");
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("Early");
+  await expect(page.getByRole("navigation", { name: "Other issues" }).getByRole("link", { name: "December 2026" })).toBeVisible();
 });
 
 /** A real, tiny PDF: one line of text a page. */
