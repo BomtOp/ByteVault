@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { InstagramLink } from "@/components/site/instagram-link";
 import { site } from "@/content/site";
 
-const links = [["/archive", "Albums"], ["/unlock", "Unlock"]] as const;
+const links = [["/archive", "Albums"], ["/newsletter", "Newsletter"], ["/unlock", "Unlock"]] as const;
 
 /** The same paper pill as the home page, for pages without sections to track. */
 export function PageNav() {
@@ -16,8 +16,8 @@ export function PageNav() {
         <Link href="/" className="nav-name">{site.name}</Link>
         <nav aria-label="Pages">
           {links.map(([href, label]) => (
-            <Link key={href} href={href} className="nav-link" aria-current={here === href ? "page" : undefined}>
-              {here === href && <i />}
+            <Link key={href} href={href} className="nav-link" aria-current={here.startsWith(href) ? "page" : undefined}>
+              {here.startsWith(href) && <i />}
               <span>{label}</span>
             </Link>
           ))}

@@ -3,6 +3,7 @@ import { Darkroom } from "@/components/home/darkroom";
 import { FilmStrip } from "@/components/home/film-strip";
 import { Glimpses } from "@/components/home/glimpses";
 import { Hero } from "@/components/home/hero";
+import { Press } from "@/components/home/press";
 import { Ribbons } from "@/components/home/ribbons";
 import { SignOff } from "@/components/home/sign-off";
 import { UnlockSteps } from "@/components/home/unlock-steps";
@@ -13,10 +14,12 @@ import { Sparks } from "@/components/play/sparks";
 import { Covers } from "@/components/site/cover";
 import { Nav } from "@/components/site/nav";
 import { getAlbums } from "@/features/gallery/repository";
+import { coverOf } from "@/features/issues/issue";
+import { getIssues } from "@/features/issues/repository";
 import { unlockMode } from "@/server/session";
 
 export default async function Home() {
-  const [albums, mode] = await Promise.all([getAlbums(), unlockMode()]);
+  const [albums, mode, [issue]] = await Promise.all([getAlbums(), unlockMode(), getIssues()]);
   return (
     <MotionSettings>
       <Covers ready={albums.filter((a) => a.cover).map((a) => a.slug)}>
@@ -28,6 +31,7 @@ export default async function Home() {
           <Hero />
           <Ribbons />
           <FilmStrip />
+          {issue && <Press issue={coverOf(issue)} />}
           <YearStacks />
           <Glimpses />
           <Darkroom />

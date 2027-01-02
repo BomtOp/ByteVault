@@ -6,7 +6,7 @@ Create. Communicate.
 
 ## Where it stands
 
-Working: the home page, the archive with search and filters, album pages with a photo viewer, unlocking for Instagram followers, and a team page for approving codes by hand.
+Working: the home page, the archive with search and filters, album pages with a photo viewer, unlocking for Instagram followers, the newsletter, and a team page for approving codes by hand.
 
 Not built yet: managing the team on the site, analytics, the about page, and a form for photo removal (people message the club instead). Downloads have no daily limit.
 
@@ -22,6 +22,16 @@ Every picture of an event is one of the club's photographs. An album without a c
 With neither route set up, the site says that unlocking isn't open. Nothing is ever approved by default.
 
 **Folders that are open to anyone with the link can still be opened by anyone who has it.** The site shows an album's Drive link only to people who have unlocked, but they can pass it on, so the lock only means something once the folders are closed. That needs the service account below: with it set, an album whose folder is still open can't be published.
+
+## The newsletter
+
+`/newsletter` shows the newest issue, and everyone can read it. Everything on it comes from the uploaded PDF and a few words typed at `/team/newsletter`, so a changed or new issue needs no new build:
+
+1. In Canva, choose Share, Download, PDF Standard.
+2. At `/team/newsletter`, open the issue (or add one) and pick the PDF. The browser turns it into pictures, reads its words for the search and uploads both. The site changes only when every page has arrived, and the version before stays one click away.
+3. Chapters are typed one a line, as `page | title | note`. Each one's length decides how it moves: up to 3 pages fan out, up to 8 are dealt, and longer ones take turns as a sideways run, a turning magazine and a sliding wall.
+
+The pictures are in the private storage bucket `newsletter`, which the migration makes. A replaced page can stay in shared caches for up to a day.
 
 ## Run it
 

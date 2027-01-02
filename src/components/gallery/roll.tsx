@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { Photo, PhotoPage } from "@/features/gallery/album";
+import { useBackStep } from "@/lib/use-back-step";
 import { Viewer } from "./viewer";
 
 type Props = { slug: string; title: string; total: number; first: Photo[] };
@@ -41,35 +42,16 @@ export function Roll({ slug, title, total, first }: Props) {
     if (i > have - 6) more();
   };
 
-  // An open photo has its own step in the history, so the phone's Back button puts it away instead of leaving the album.
   const list = useRef<HTMLUListElement>(null);
-  const stepped = useRef(false);
-  const step = useCallback(() => {
-    if (stepped.current) return;
-    stepped.current = true;
-    window.history.scrollRestoration = "manual";
-    window.history.pushState(null, "");
-  }, []);
-  useEffect(() => {
-    const gone = () => {
-      if (!stepped.current) return;
-      stepped.current = false;
-      setTimeout(() => (window.history.scrollRestoration = "auto"), 100);
-    };
-    window.addEventListener("popstate", gone);
-    return () => {
-      window.removeEventListener("popstate", gone);
-      window.history.scrollRestoration = "auto";
-    };
-  }, []);
+  const { step, back } = useBackStep();
   const thumb = useCallback((i: number) => list.current?.children[i]?.querySelector("button") ?? null, []);
   const shut = useCallback(() => {
-    if (stepped.current) window.history.back();
+    back();
     setOpen((i) => {
       if (i !== null) requestAnimationFrame(() => thumb(i)?.focus({ preventScroll: true }));
       return null;
     });
-  }, [thumb]);
+  }, [back, thumb]);
 
   /** Five previews fill a block: one large, four small. */
   const five = total === 5;
