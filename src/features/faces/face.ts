@@ -5,7 +5,7 @@ export const view = 640;
 /** The comparer wants an upright face this wide. */
 export const portrait = 112;
 /** How many numbers describe one face. */
-export const length = 128;
+export const length = 512;
 
 export type Spot = [x: number, y: number];
 /** Where a face is, how sure the finder is, and its eyes, nose and mouth corners. */
@@ -104,6 +104,16 @@ export function cut({ data, width, height }: Pixels, points: Spot[]): Float32Arr
     }
   }
   return layers(upright, portrait * portrait, [0, 1, 2]);
+}
+
+/** The comparer wants each colour between -1 and 1. */
+export const forComparer = (upright: Float32Array) => upright.map((n) => (n - 127.5) / 127.5);
+
+/** Several looks at one person make a steadier description. A look that isn’t like the first is someone else, or a blur, and is left out. */
+export function together(looks: number[][]): number[] {
+  const [first] = looks;
+  const alike = looks.filter((l) => l.reduce((sum, n, i) => sum + n * first![i]!, 0) > 0.45);
+  return describe(first!.map((_, i) => alike.reduce((sum, l) => sum + l[i]!, 0)));
 }
 
 /** Made length one, so that two faces compare by angle alone. Five decimals are plenty. */

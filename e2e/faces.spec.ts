@@ -14,7 +14,7 @@ test("finding photos by face is only for people who have unlocked", async ({ pag
   await expect(page.getByRole("heading", { level: 1, name: "Every photo of you." })).toBeVisible();
   await expect(page.locator("main").getByRole("link", { name: "Unlock with Instagram" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Open the camera" })).toHaveCount(0);
-  const answer = await request.post("/api/faces", { data: { face: Array(128).fill(0), album: null } });
+  const answer = await request.post("/api/faces", { data: { face: Array(512).fill(0), album: null } });
   expect(answer.status()).toBe(401);
 });
 
@@ -36,7 +36,7 @@ test("a selfie is read on the device, and one without a face says so and sends n
   // The test browser's camera shows a moving pattern.
   await expect.poll(() => page.locator("video").evaluate((v: HTMLVideoElement) => v.videoWidth)).toBeGreaterThan(0);
   await page.getByRole("button", { name: "Find me" }).click();
-  await expect(page.locator(".find-problem")).toContainText("couldn\u2019t see a face", { timeout: 20_000 });
+  await expect(page.locator(".find-problem")).toContainText("couldn\u2019t see a face", { timeout: 40_000 });
   expect(sent).toEqual([]);
   expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
 });

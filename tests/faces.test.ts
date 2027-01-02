@@ -1,10 +1,10 @@
 import { beforeAll, describe as group, expect, it } from "vitest";
-import { cut, describe, forFinder, isDescription, onlyOnce, parts, readFaces, theFace, view, type Face } from "@/features/faces/face";
+import { cut, describe, forFinder, isDescription, onlyOnce, parts, readFaces, theFace, together, view, type Face } from "@/features/faces/face";
 import { openDatabase } from "../scripts/local-db.mjs";
 
 const face = (x: number, width: number, score = 0.9): Face => ({ x, y: 0, width, height: width, score, points: [] });
 /** A made-up face: one strong number, and some of a second one. */
-const made = (main: number, second = 0) => describe(Array.from({ length: 128 }, (_, i) => (i === main ? 1 : i === 127 ? second : 0)));
+const made = (main: number, second = 0) => describe(Array.from({ length: 512 }, (_, i) => (i === main ? 1 : i === 511 ? second : 0)));
 
 group("reading faces", () => {
   it("finds a face where the finder points", () => {
@@ -39,9 +39,14 @@ group("reading faces", () => {
     expect(theFace([face(0, 200), face(300, 180)], 640)).toBe("several");
     expect(theFace([face(300, 50), face(0, 200)], 640)).toMatchObject({ width: 200 });
   });
+  it("joins looks at one person and leaves out a stranger", () => {
+    expect(together([made(0), made(0, 0.5), made(7)])[7]).toBe(0);
+    expect(together([made(0), made(0, 0.5)])[0]).toBeGreaterThan(0.95);
+    expect(together([made(4)])).toEqual(made(4));
+  });
   it("only accepts a real description", () => {
     expect(isDescription(made(3))).toBe(true);
-    for (const bad of [null, [], Array(128).fill(1), Array(128).fill(0), [...made(3).slice(1), NaN]]) expect(isDescription(bad)).toBe(false);
+    for (const bad of [null, [], Array(512).fill(1), Array(512).fill(0), [...made(3).slice(1), NaN]]) expect(isDescription(bad)).toBe(false);
   });
 });
 
@@ -70,7 +75,7 @@ group("searching by face", async () => {
     expect(await call("store_faces", { p_token_hash: "asha", p_id: ids[0], p_faces: [] })).toBe(false);
     expect(await call("unread_faces", { p_token_hash: "team", p_slug: "one" })).toMatchObject({ left: 2, ids: ids.slice(0, 2) });
     // Two faces in the first, a lookalike in the second, the same person in another album and in a hidden one.
-    const faces = [[made(0), made(1)], [made(0, 1.75)], [made(0, 0.2)], [], [made(0)], []];
+    const faces = [[made(0), made(1)], [made(0, 2.15)], [made(0, 0.2)], [], [made(0)], []];
     for (const [i, f] of faces.entries()) if (i !== 3) expect(await call("store_faces", { p_token_hash: "team", p_id: ids[i], p_faces: JSON.stringify(f) })).toBe(true);
     expect(await call("unread_faces", { p_token_hash: "team", p_slug: "one" })).toMatchObject({ left: 0 });
   });

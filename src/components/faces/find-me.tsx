@@ -3,12 +3,13 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import type { FaceAnswer, FoundPhoto } from "@/features/faces/answer";
-import { theFace } from "@/features/faces/face";
+import { theFace, together } from "@/features/faces/face";
 import { faceReader } from "@/features/faces/reader";
 import { Found } from "./found";
 
 type Step = "start" | "camera" | "looking" | "found";
 type Album = { slug: string; title: string };
+type Still = HTMLCanvasElement;
 type Result = { photos: FoundPhoto[]; unread: number };
 
 const trouble = {
@@ -20,6 +21,8 @@ const trouble = {
   failed: "That didn\u2019t go through. Try again in a moment.",
 };
 
+const wait = (ms: number) => new Promise((done) => setTimeout(done, ms));
+
 /** A selfie is read on this device. Only the numbers that describe the face are sent, and they aren't kept. */
 export function FindMe({ album }: { album: Album | null }) {
   const [step, setStep] = useState<Step>("start");
@@ -28,6 +31,8 @@ export function FindMe({ album }: { album: Album | null }) {
   const [face, setFace] = useState<number[] | null>(null);
   const [everywhere, setEverywhere] = useState(!album);
   const [result, setResult] = useState<Result>({ photos: [], unread: 0 });
+  const [snapping, setSnapping] = useState(false);
+  const [loaded, setLoaded] = useState(0);
   const video = useRef<HTMLVideoElement>(null);
   const picker = useRef<HTMLInputElement>(null);
   const stream = useRef<MediaStream | null>(null);
@@ -46,7 +51,7 @@ export function FindMe({ album }: { album: Album | null }) {
   const open = async () => {
     setProblem("");
     // Starts downloading while the camera is being set up.
-    faceReader().catch(() => {});
+    faceReader(setLoaded).catch(() => {});
     try {
       stream.current = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user", width: { ideal: 1280 } }, audio: false });
       setStep("camera");
@@ -71,31 +76,45 @@ export function FindMe({ album }: { album: Album | null }) {
     }
   };
 
-  const read = async (picture: CanvasImageSource, width: number, height: number) => {
+  const read = async (stills: Still[]) => {
     setStep("looking");
     try {
-      const reader = await faceReader();
-      const one = theFace(await reader.find(picture, width, height, false), width);
-      if (typeof one === "string") {
-        setProblem(trouble[one]);
+      const reader = await faceReader(setLoaded);
+      const looks: number[][] = [];
+      let why: keyof typeof trouble = "none";
+      for (const still of stills) {
+        const one = theFace(await reader.find(still, still.width, still.height, false), still.width);
+        if (typeof one === "string") why = one;
+        else looks.push(...(await reader.describe(still, still.width, still.height, [one])));
+      }
+      if (!looks.length || why === "several") {
+        setProblem(trouble[why]);
         return setStep("start");
       }
-      const [numbers] = await reader.describe(picture, width, height, [one]);
-      setFace(numbers!);
-      await search(numbers!, everywhere);
+      const numbers = together(looks);
+      setFace(numbers);
+      await search(numbers, everywhere);
     } catch {
       setProblem("The face finder didn\u2019t load. Check your connection and try again.");
       setStep("start");
     }
   };
 
+  /** One tap takes three frames within a second. Together they describe the face better than one. */
   const snap = async () => {
-    const v = video.current;
-    if (!v?.videoWidth) return;
-    const still = Object.assign(document.createElement("canvas"), { width: v.videoWidth, height: v.videoHeight });
-    still.getContext("2d")!.drawImage(v, 0, 0);
+    const stills: Still[] = [];
+    setSnapping(true);
+    for (let n = 0; n < 3; n++) {
+      if (n) await wait(350);
+      const v = video.current;
+      if (!v?.videoWidth || !stream.current) return setSnapping(false);
+      const still = Object.assign(document.createElement("canvas"), { width: v.videoWidth, height: v.videoHeight });
+      still.getContext("2d")!.drawImage(v, 0, 0);
+      stills.push(still);
+    }
+    setSnapping(false);
     stop();
-    await read(still, still.width, still.height);
+    await read(stills);
   };
 
   const picked = async (file: File | undefined) => {
@@ -106,7 +125,7 @@ export function FindMe({ album }: { album: Album | null }) {
       const still = Object.assign(document.createElement("canvas"), { width: Math.round(whole.width * scale), height: Math.round(whole.height * scale) });
       still.getContext("2d")!.drawImage(whole, 0, 0, still.width, still.height);
       whole.close();
-      await read(still, still.width, still.height);
+      await read([still]);
     } catch {
       setProblem("That picture didn\u2019t open. Take another one.");
     }
@@ -120,7 +139,7 @@ export function FindMe({ album }: { album: Album | null }) {
           <p className="lead">Take a selfie and we&rsquo;ll look for you in {where}.</p>
           <label className="find-agree">
             <input type="checkbox" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} />
-            <span>This is my own face, and I agree to it being compared with the faces in the albums. The selfie stays on this device and nothing about my face is kept. <Link href="/privacy#faces">How it works</Link></span>
+            <span>This is my own face, and I agree to it being compared with the faces in the albums. The selfie stays on this device and nothing about my face is kept. <Link href="/privacy#faces">How it works</Link>. The first time downloads about 70 MB, so Wi-Fi is best.</span>
           </label>
           <div className="gate-actions">
             <button type="button" className="button" disabled={!agreed} onClick={open}>Open the camera</button>
@@ -132,13 +151,14 @@ export function FindMe({ album }: { album: Album | null }) {
       {step === "camera" && (
         <div className="find-camera">
           <video ref={video} playsInline muted aria-label="Your camera" />
+          <p className="lead" role="status">{snapping ? "Hold still." : "Look at the camera, with light on your face."}</p>
           <div className="gate-actions">
-            <button type="button" className="button" onClick={snap}>Find me</button>
+            <button type="button" className="button" disabled={snapping} onClick={snap}>Find me</button>
             <button type="button" className="button is-plain" onClick={() => { stop(); setStep("start"); }}>Cancel</button>
           </div>
         </div>
       )}
-      {step === "looking" && <p className="lead" role="status">Looking for you in {where}. The first time takes a little longer.</p>}
+      {step === "looking" && <p className="lead" role="status">Looking for you in {where}. {loaded < 1 ? `Getting the face finder ready, ${Math.round(loaded * 100)}%. This happens once.` : "This takes a few seconds."}</p>}
       <p className="find-problem" role="alert">{problem}</p>
       {step === "found" && (
         <>

@@ -37,10 +37,10 @@ The pictures are in the private storage bucket `newsletter`, which the migration
 
 At `/find`, someone who has unlocked takes a selfie and sees the photographs they are in, in one album or all of them.
 
-- The selfie is read in their browser by two small models in `public/faces`. Only 128 numbers are sent; they are compared once and not kept.
+- The selfie is read in their browser by two models in `public/faces` (about 70 MB, once). Only 512 numbers are sent; they are compared once and not kept.
 - Faces in the albums are kept as numbers in `archive.faces`, without names. They go when the photograph goes.
 - New photographs can't be found until someone in the team presses **Read faces** at `/team/albums/<album>` and keeps the page open while it works.
-- A match is "sure" or "Is this you?". The two limits are in `find_face`, in `supabase/migrations/20270102100000_faces.sql`.
+- A match is "sure" or "Is this you?". The two limits are in `find_face`, in `supabase/migrations/20270102120000_better_faces.sql`.
 - To take a person out of the search, run `select archive.forget_face(<id>)` with the id of one of their rows in `archive.faces`.
 
 ## Run it

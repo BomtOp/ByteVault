@@ -1,17 +1,34 @@
 "use client";
 
 import type { InferenceSession } from "onnxruntime-web";
-import { cut, describe, forFinder, onlyOnce, parts, portrait, readFaces, view, type Face } from "./face";
+import { cut, describe, forComparer, forFinder, onlyOnce, parts, portrait, readFaces, view, type Face } from "./face";
+
+/** The large model, saying how far along it is. */
+async function fetchModel(address: string, say: (part: number) => void): Promise<Uint8Array> {
+  const answer = await fetch(address);
+  if (!answer.ok || !answer.body) throw new Error(`The face model answered ${answer.status}`);
+  const size = 66_007_068;
+  const pieces: Uint8Array<ArrayBuffer>[] = [];
+  let got = 0;
+  for (const from = answer.body.getReader(); ;) {
+    const { done, value } = await from.read();
+    if (done) break;
+    pieces.push(value);
+    got += value.length;
+    say(Math.min(1, got / size));
+  }
+  return new Uint8Array(await new Blob(pieces).arrayBuffer());
+}
 
 /**
  * Finds and describes faces on this device. The pictures go nowhere.
- * About 13 MB comes down the first time, so it is only loaded when someone asks for it.
+ * About 70 MB comes down the first time, so it is only loaded when someone asks for it.
  */
-async function load() {
+async function load(say: (part: number) => void) {
   const ort = await import("onnxruntime-web/wasm");
   ort.env.wasm.numThreads = 1;
   const open = (name: string): Promise<InferenceSession> => ort.InferenceSession.create(`/faces/${name}.onnx`, { executionProviders: ["wasm"] });
-  const [finder, comparer] = await Promise.all([open("yunet-2023mar"), open("sface-2021dec-int8")]);
+  const [finder, comparer] = await Promise.all([open("yunet-2023mar"), fetchModel("/faces/auraface-v1-int8.onnx", say).then((bytes) => ort.InferenceSession.create(bytes, { executionProviders: ["wasm"] }))]);
   const ask = (model: InferenceSession, data: Float32Array, size: number) => model.run({ [model.inputNames[0]!]: new ort.Tensor("float32", data, [1, 3, size, size]) });
 
   const canvas = (width: number, height: number) => {
@@ -43,7 +60,7 @@ async function load() {
       pen.drawImage(picture, 0, 0, width, height);
       const pixels = pen.getImageData(0, 0, width, height);
       const all: number[][] = [];
-      for (const face of faces) all.push(describe((await ask(comparer, cut(pixels, face.points), portrait))[comparer.outputNames[0]!]!.data as Float32Array));
+      for (const face of faces) all.push(describe((await ask(comparer, forComparer(cut(pixels, face.points)), portrait))[comparer.outputNames[0]!]!.data as Float32Array));
       return all;
     },
   };
@@ -51,5 +68,9 @@ async function load() {
 
 export type Reader = Awaited<ReturnType<typeof load>>;
 let held: Promise<Reader> | null = null;
+let listen: (part: number) => void = () => {};
 /** Loaded once. A failed download is tried again next time. */
-export const faceReader = () => (held ??= load().catch((error) => { held = null; throw error; }));
+export const faceReader = (say?: (part: number) => void) => {
+  if (say) listen = say;
+  return (held ??= load((part) => listen(part)).catch((error) => { held = null; throw error; }));
+};

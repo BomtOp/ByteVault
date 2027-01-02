@@ -43,7 +43,7 @@ export default function PrivacyPage() {
           <h2 id="faces">Finding your photographs by face</h2>
           <p>People who have unlocked the albums can take a selfie to find the photographs they are in.</p>
           <ul>
-            <li><strong>Your selfie stays on your device.</strong> Your browser turns the face in it into 128 numbers and sends only those. We compare them once and don&rsquo;t keep them.</li>
+            <li><strong>Your selfie stays on your device.</strong> Your browser turns the face in it into 512 numbers and sends only those. We compare them once and don&rsquo;t keep them.</li>
             <li><strong>Faces in the albums are kept as numbers too</strong>, so that they can be compared. They carry no name, aren&rsquo;t shown to anyone and aren&rsquo;t used for anything else. They go when the photograph goes.</li>
             <li><strong>We note when you searched</strong>, to limit it to 40 searches a day. The note goes within about two days.</li>
           </ul>
